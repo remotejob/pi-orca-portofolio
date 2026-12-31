@@ -5,12 +5,7 @@ import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ask } from "@/lib/ask";
-
-const EXAMPLES = [
-  "What did the RX 570 test show?",
-  "How much Kubernetes experience?",
-  "What are the weak points of the Go agent?",
-];
+import type { Dictionary } from "@/lib/i18n";
 
 type State =
   | { status: "idle" }
@@ -18,17 +13,17 @@ type State =
   | { status: "done"; question: string; answer: string }
   | { status: "error"; question: string; message: string };
 
-export function AskPanel() {
+export function AskPanel({ text }: { text: Dictionary["ask"] }) {
   const [question, setQuestion] = useState("");
   const [state, setState] = useState<State>({ status: "idle" });
   const loading = state.status === "loading";
 
-  async function send(text: string) {
-    const asked = text.trim();
+  async function send(input: string) {
+    const asked = input.trim();
     if (!asked || loading) return;
     setQuestion(asked);
     setState({ status: "loading", question: asked });
-    const result = await ask(asked);
+    const result = await ask(asked, text.errors);
     setState(
       "answer" in result
         ? { status: "done", question: asked, answer: result.answer }
@@ -51,9 +46,9 @@ export function AskPanel() {
   return (
     <div className="rounded-xl bg-panel p-5 text-panel-foreground sm:p-7">
       <h2 className="text-2xl font-bold">
-        <label htmlFor="question">Ask about my work</label>
+        <label htmlFor="question">{text.title}</label>
       </h2>
-      <p className="mt-1 text-panel-muted">A language model answers from the facts on this page.</p>
+      <p className="mt-1 text-panel-muted">{text.note}</p>
 
       <form onSubmit={onSubmit} className="mt-5 grid gap-3">
         <Textarea
@@ -61,19 +56,19 @@ export function AskPanel() {
           name="question"
           value={question}
           maxLength={500}
-          placeholder="Your question"
+          placeholder={text.placeholder}
           onChange={(event) => setQuestion(event.target.value)}
           onKeyDown={onKeyDown}
         />
         <Button type="submit" disabled={loading} className="justify-self-start">
-          {loading ? "Waiting for the answer" : "Ask"}
+          {loading ? text.waiting : text.submit}
           {loading ? <LoaderCircle aria-hidden className="motion-safe:animate-spin" /> : <ArrowRight aria-hidden />}
         </Button>
       </form>
 
       <div aria-live="polite" className="mt-5">
         {state.status === "loading" && (
-          <p className="text-panel-muted">The first question can take several seconds while the server starts.</p>
+          <p className="text-panel-muted">{text.slowStart}</p>
         )}
         {state.status === "done" && (
           <div className="border-t-2 border-panel-raised pt-4">
@@ -87,8 +82,8 @@ export function AskPanel() {
       </div>
 
       {state.status === "idle" && (
-        <ul className="flex flex-wrap gap-2" aria-label="Example questions">
-          {EXAMPLES.map((example) => (
+        <ul className="flex flex-wrap gap-2" aria-label={text.examplesLabel}>
+          {text.examples.map((example) => (
             <li key={example}>
               <Button variant="quiet" size="sm" onClick={() => void send(example)}>
                 {example}
@@ -98,7 +93,7 @@ export function AskPanel() {
         </ul>
       )}
       <p className="mt-5 text-sm text-panel-muted">
-        Answers can be wrong. Questions are processed by Cloudflare Workers AI, so leave out personal data.
+        {text.privacy}
       </p>
     </div>
   );

@@ -21,7 +21,7 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-familjen), system-ui, sans-serif;
+  --font-sans: var(--font-golos), system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
@@ -52,6 +52,7 @@
     font-family: var(--font-sans);
     font-size: 1.0625rem;
     line-height: 1.55;
+    overflow-wrap: break-word;
     font-variant-numeric: tabular-nums;
   }
   h1, h2, h3 { text-wrap: balance; line-height: 1.1; }
