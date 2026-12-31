@@ -1,51 +1,39 @@
 # Portafolio‑PI Backend
 
-A JSON API written in Go using only the standard library. All code is in `cmd/server/main.go`.
+A JSON API in Go, using only the standard library.
+
+| Package | Role |
+|---------|------|
+| `cmd/server` | Configuration, HTTP server, graceful shutdown |
+| `internal/httpapi` | Routes, validation and responses |
+| `internal/assistant` | Prompt and client for the AI demo |
+| `internal/portfolio` | Site content, embedded from `portfolio.json` |
 
 ## Run
 
 ```bash
 cd backend
 go run ./cmd/server
+curl http://localhost:8080/api/projects
 ```
 
-With Docker:
-
-```bash
-cd backend
-docker build -t portafolio-pi-backend .
-docker run --rm -p 8080:8080 portafolio-pi-backend
-```
-
-The Dockerfile compiles a static `linux/amd64` binary with Go 1.23 and copies it into an Alpine image.
+Run this way, the AI demo answers 503 because it has no model gateway. Use `npm run dev` in the repository root to run the whole system.
 
 ## Configuration
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `PORT` | `8080` | Port the server listens on |
+| `PORT` | `8080` | Port to listen on |
+| `AI_GATEWAY_URL` | none | Model gateway; the Worker sets it when it starts the container |
 
-## Endpoints
+The API is specified in the [design document](../doc/DESIGN.md#4-api).
 
-| Path | Behaviour |
-|------|-----------|
-| `/api/projects` | Returns the project list as a JSON array |
-| `/api/ai-demo` | Accepts `{"prompt": "..."}` and returns `{"response": "..."}` |
+## Test
 
 ```bash
-curl http://localhost:8080/api/projects
-
-curl -X POST http://localhost:8080/api/ai-demo \
-  -H 'Content-Type: application/json' \
-  -d '{"prompt": "Hello"}'
-# {"response":"AI response to: Hello"}
+go vet ./... && go test ./...
 ```
 
-## Current limitations
+## Image
 
-- Projects are sample data hard-coded in `main.go`.
-- `/api/ai-demo` echoes the prompt. It does not call an AI provider, and `OPENAI_API_KEY` is not read.
-- Handlers do not check the HTTP method.
-- There are no CORS headers, rate limits, request size limits or tests.
-
-See the [design document](../doc/DESIGN.md) for the full API specification and planned work.
+The Dockerfile builds a static `linux/amd64` binary and runs it as a non‑root user on a distroless base.

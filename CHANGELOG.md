@@ -2,24 +2,30 @@
 
 Notable changes to this project are recorded here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-No version has been released yet.
+No version has been tagged yet.
 
 ## [Unreleased]
 
+First public deployment: 2026-12-31, <https://portafolio-pi.alexitalialainen.workers.dev>.
+
 ### Added
 
-- Go API with `/api/projects` (sample data) and `/api/ai-demo` (stub that echoes the prompt).
-- Multi-stage Dockerfile for the backend.
-- Next.js project configuration for the frontend; no pages yet.
-- `deploy/deploy.zsh`, which builds images and pushes them to the Cloudflare registry. It cannot complete until the frontend builds.
-- Product and design documents, plus README files for the project, backend, frontend and deployment.
-- `.gitignore`, this changelog and a work journal.
+- One-page site with projects, experience, skills and contact links.
+- AI demo that answers questions about the work with Workers AI, with a limit per visitor and a daily limit.
+- Go API with `/api/projects`, `/api/projects/{id}` and `/api/ai-demo`.
+- Cloudflare Worker that serves the site and runs the API container.
+- Tests for the API and the Worker.
+- `deploy/deploy.zsh`, which checks, builds and deploys everything with the `cf` CLI.
+- Product and design documents, README files, `.gitignore`, this changelog and a work journal.
 
 ### Changed
 
-- Documentation now matches the code and marks unfinished work as planned.
-- Expired roadmap dates replaced with statuses.
+- Hosting is one Worker with static assets and a container, instead of Cloudflare Pages plus a separate API.
+- Next.js upgraded from 13.5 to 16, and React from 18 to 19.
+- The backend image runs as a non-root user on a distroless base.
+- API errors are JSON.
 
 ### Removed
 
+- Placeholder project data and the stubbed AI answer.
 - Obsolete GitHub Actions and Vercel configuration from the design document.
