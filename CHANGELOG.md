@@ -10,7 +10,7 @@ First public deployment: 2026-12-31, <https://portafolio-pi.alexitalialainen.wor
 
 ### Added
 
-- One-page site with projects, experience, skills and contact links.
+- One-page site with a portrait, projects, experience, skills and contact links.
 - AI demo that answers questions about the work with Workers AI, with a limit per visitor and a daily limit.
 - Go API with `/api/projects`, `/api/projects/{id}` and `/api/ai-demo`.
 - Cloudflare Worker that serves the site and runs the API container.
