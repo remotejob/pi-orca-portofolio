@@ -1,95 +1,88 @@
 # Design Document – Portafolio‑PI
 
-*Version: 1.1*  
-*Created: 2024‑11‑01*  
-*Author: <Your Name>*
+*Version: 1.2*
+*Created: 2024‑11‑01*
+*Last updated: 2026‑12‑31*
+*Author: Aleksander Mazurov*
+
+This document separates what is **implemented** from what is **planned**.
 
 ---
 
 ## 1. Overview
-Portafolio‑PI is a **simple, protocol‑type web portfolio** that showcases my expertise in **AI engineering, DevOps, and Go backend development**. The application is a **full‑stack project** consisting of:
 
-1. **Frontend** – A modern **Next.js (app router) + TypeScript** site styled with **shadcn/ui** (Tailwind CSS) to provide a clean, component‑driven UI.
-2. **Backend API** – A **Go** service exposing JSON endpoints (e.g., `/api/projects`, `/api/ai-demo`). The service is packaged in a **Docker container** for consistent deployment.
-3. **Deployment** – Frontend deployed to **Cloudflare Pages** (optimal for Next.js) and backend container deployed to a Docker‑compatible host (e.g., Fly.io, Railway, or Cloudflare Workers with Docker support) via a **GitHub Actions CI/CD** pipeline.
+Portafolio‑PI is a simple web portfolio showcasing AI engineering, DevOps and Go backend development. It has three parts:
 
----
-
-## 2. High‑Level Architecture
-```
-+----------------------+        +----------------------+        +-------------------+
-|   Cloudflare Pages   | <----> |   Frontend (Next.js) | <----> |  Public URL (HTTPS) |
-+----------------------+        +----------------------+        +-------------------+
-                                                     |
-                                                     v
-                                            +----------------------+
-                                            |  Docker Container    |
-                                            |   (Go API)           |
-                                            +----------------------+
-                                                     |
-                                                     v
-                                           +-----------------------+
-                                           | External Services     |
-                                           | - OpenAI (AI demo)    |
-                                           | - Any DB / KV store   |
-                                           +-----------------------+
-```
-
-*The layout mimics the clean, landing‑page style of https://bazukin.dev, with a single‑page navigation and distinct project sections.*
+1. **Frontend:** a Next.js and TypeScript site styled with shadcn/ui and Tailwind CSS. *Planned; only the project configuration exists.*
+2. **Backend API:** a Go service exposing JSON endpoints, packaged as a Docker image. *Implemented with sample data.*
+3. **Deployment:** Cloudflare Pages for the frontend and Cloudflare Containers for the backend, run manually. *In progress.*
 
 ---
 
-## 3. Component Breakdown
-| Component | Technology | Responsibilities |
-|-----------|------------|------------------|
-| **Frontend** | Next.js (app router) + TypeScript + shadcn/ui (Tailwind) | • Render project showcase with reusable UI components • SEO‑friendly routing and meta tags • Call backend API • Responsive, accessible design |
-| **Backend** | Go (net/http or Fiber) **inside Docker** | • Expose `/api/projects`, `/api/ai-demo` endpoints • Serve static JSON or KV‑backed data • Containerised for reproducible builds • Minimal auth if needed |
-| **AI Demo** | External API (OpenAI) | • Proxy request from frontend → OpenAI → return response |
-| **Deployment Pipeline** | Manual deployment using cf pages CLI + Docker Buildx | • Lint & test both frontend and backend • Build Next.js for Vercel preview • Build and push Docker image for Go API • Deploy automatically on push |
-| **Infrastructure** | Cloudflare Pages (frontend), Docker host (backend), optional KV/DB | • Edge CDN for static assets, isolated container for API |
+## 2. Target architecture
+
+```text
++-----------+   HTTPS   +----------------------------+
+|  Browser  | --------> | Cloudflare Pages           |
+|           |           | Next.js static export      |
+|           |           +----------------------------+
+|           |
+|           |   JSON    +----------------------------+       +---------------+
+|           | --------> | Cloudflare Containers      | ----> | AI provider   |
++-----------+           | Go API                     |       | (planned)     |
+                        +----------------------------+       +---------------+
+```
+
+The browser loads the static site and calls the API directly, so the API needs CORS support. The visual direction is a clean, single‑page landing layout inspired by https://bazukin.dev.
 
 ---
 
-## 4. Directory Structure
-```
-portafolio-pi/
-│
-├─ .github/                 # GitHub Actions workflows
-│   └─ ci.yml
-│
-├─ frontend/                # Next.js app (app router) with shadcn/ui components
-│   ├─ src/
-│   │   ├─ app/            # App router pages (e.g., /page.tsx, /projects/page.tsx)
-│   │   ├─ components/     # shadcn/ui based components
-│   │   └─ lib/            # utilities, API client wrappers
-│   ├─ public/               # Static assets (favicon, images)
-│   ├─ next.config.js
-│   └─ package.json
-│
-├─ backend/                 # Go service source (Dockerised)
-│   ├─ cmd/
-│   │   └─ server/          # main package (entrypoint for Docker)
-│   ├─ internal/
-│   │   ├─ handler/         # HTTP handlers
-│   │   ├─ model/           # Data models (Project, AI request)
-│   │   └─ service/         # Business logic, external calls
-│   ├─ go.mod
-│   ├─ go.sum
-│   ├─ Dockerfile           # Build Go binary into a minimal container (scratch/alpine)
-│   └─ .dockerignore
-│
-├─ doc/                     # Documentation (this folder)
-│   ├─ PRODUCT.md
-│   └─ DESIGN.md            # <-- current file
-│
-└─ README.md                # Repo overview, how to run locally
-```
+## 3. Components
+
+| Component | Technology | Implemented | Planned |
+|-----------|------------|-------------|---------|
+| **Frontend** | Next.js 13.5, TypeScript | Package manifest and Next.js configuration | Pages, Tailwind CSS, shadcn/ui components, API client, SEO metadata |
+| **Backend** | Go 1.23, `net/http` | Both endpoints, configurable port | Real project data, input limits, CORS, tests |
+| **AI demo** | External API, e.g. OpenAI | Stub that echoes the prompt | Server‑side provider call |
+| **Packaging** | Docker multi‑stage build | Backend image | Frontend build output for Pages |
+| **Deployment** | `deploy/deploy.zsh` | Image build and push steps | Working end‑to‑end release |
 
 ---
 
-## 5. API Specification
+## 4. Directory structure
+
+```text
+pi-orca-portofolio/
+├── README.md
+├── backend/
+│   ├── cmd/server/main.go    # Entry point, handlers and sample data
+│   ├── Dockerfile
+│   ├── README.md
+│   └── go.mod
+├── deploy/
+│   ├── README.md
+│   └── deploy.zsh
+├── doc/
+│   ├── DESIGN.md
+│   └── PRODUCT.md
+└── frontend/
+    ├── README.md
+    ├── next.config.js
+    └── package.json
+```
+
+As the backend grows, handlers, models and services are expected to move into `backend/internal/`.
+
+---
+
+## 5. API specification
+
+Responses are JSON unless noted. Handlers currently accept any HTTP method; clients should use the methods below.
+
 ### 5.1 `GET /api/projects`
-- **Response:** `200 OK`
+
+Returns `200 OK` with an array of projects:
+
 ```json
 [
   {
@@ -98,147 +91,80 @@ portafolio-pi/
     "description": "A small GPT‑style chatbot using OpenAI",
     "tags": ["go", "openai", "nextjs"],
     "url": "https://github.com/yourname/ai-chatbot"
-  },
-  // … additional project objects …
+  }
 ]
 ```
 
+This entry is sample data, and its URL is a placeholder.
+
 ### 5.2 `POST /api/ai-demo`
-- **Body:** `{ "prompt": "string" }`
-- **Response:** `{ "response": "string" }`
-- **Proxy:** Calls `https://api.openai.com/v1/completions` using a server‑side API key stored as a Docker secret / environment variable.
+
+Request:
+
+```json
+{ "prompt": "Hello" }
+```
+
+| Status | Body | When |
+|--------|------|------|
+| `200 OK` | `{"response": "AI response to: Hello"}` | The body is valid JSON |
+| `400 Bad Request` | `bad request` (plain text) | The body is missing or cannot be decoded |
+
+**Planned:** send the prompt to an AI provider with a key held only on the server.
 
 ---
 
-## 6. Manual Build & Deployment Process
-### 6.1 Frontend Deployment (Cloudflare Pages)
-```
-# From the repo root
-cf pages create --name portafolio-pi --source-config-repo-id <repo-id> --source-config-owner <owner> --source-type github
+## 6. Development and deployment
 
-# After making changes, push and run:
-cf pages deploy ./frontend
-```
+Instructions live next to the code they describe:
 
-### 6.2 Backend Deployment (Cloudflare Containers)
-```
-# Build Docker image
-cf containers build ./backend --tag <your-account>/<image-name>:latest --push
-
-# Deploy the container (example using Workers URL)
-cf workers deploy <script-name> --env production --script ./backend/cmd/server/main.go
-```
-
-*Use `cf containers push` to push the built image to Cloudflare’s registry and then configure a Worker or Services to run it.*
-```yaml
-name: CI
-on: [push, pull_request]
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-
-      # ----- Frontend (Next.js) -----
-      - name: Setup Node
-        uses: actions/setup-node@v3
-        with:
-          node-version: '20'
-      - run: cd frontend && npm ci && npm run lint && npm run build
-      # Deploy preview to Cloudflare Pages (optional)
-      - name: Deploy to Cloudflare Pages (preview)
-        uses: cloudflare/pages-action@v1
-        with:
-          vercel-token: ${{ secrets.VERCEL_TOKEN }}
-          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          working-directory: ./frontend
-          args: '--prod'
-
-      # ----- Backend (Docker) -----
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v2
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v2
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v5
-        with:
-          context: ./backend
-          push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/portafolio-pi-backend:latest
-```
-
-### 6.2 Local Development
-1. **Frontend**
-   ```bash
-   cd frontend
-   npm install
-   npm run dev   # http://localhost:3000
-   ```
-2. **Backend**
-   ```bash
-   cd backend
-   docker build -t portafolio-pi-backend .
-   docker run -p 8080:8080 -e OPENAI_API_KEY=$OPENAI_API_KEY portafolio-pi-backend
-   ```
-   API will be reachable at `http://localhost:8080/api/...`.
-
-   # Or run directly (without Docker) for quick testing
-   go run ./cmd/server/main.go
-   ```
-1. **Frontend (Next.js)**
-   ```bash
-   cd frontend
-   npm install
-   npm run dev   # Starts Next.js dev server at http://localhost:3000
-   ```
-2. **Backend (Docker)**
-   ```bash
-   cd backend
-   docker build -t portafolio-pi-backend .
-   docker run -p 8080:8080 -e OPENAI_API_KEY=$OPENAI_API_KEY portafolio-pi-backend
-   # API will be reachable at http://localhost:8080/api/…
-   ```
-3. **Cross‑origin** – In `frontend/.env.local` set `NEXT_PUBLIC_API_URL=http://localhost:8080` so the dev UI talks to the local backend.
+- [Backend](../backend/README.md)
+- [Frontend](../frontend/README.md)
+- [Deployment](../deploy/README.md)
 
 ---
 
-## 7. Security & Privacy Considerations
-- **API Keys** – Store `OPENAI_API_KEY` as an environment variable in the Docker container or Cloudflare Secrets.
-- **CORS** – Configure appropriate origins in the Go server.
-- **Rate Limiting** – Implement per‑IP limiting in Go.
-- **Data** – No personal data collected.
+## 7. Security and privacy
 
-- **API Keys** – Store `OPENAI_API_KEY` as an environment variable in the Docker container (or via Docker secret on the host).
-- **CORS** – Backend should return `Access-Control-Allow-Origin: *` only for development; configure specific origin(s) for production.
-- **Rate Limiting** – Implement a simple per‑IP counter in Go to protect the AI endpoint.
-- **Data** – Project data is static; no personal user data is collected.
+None of these controls is implemented yet. All except the last should be in place before the AI endpoint calls a paid provider.
+
+| Area | Requirement |
+|------|-------------|
+| **API keys** | Supply `OPENAI_API_KEY` through the environment or a secret store; never commit it or expose it to the frontend |
+| **CORS** | Allow only the production site origin, plus localhost in development |
+| **Rate limiting** | Limit requests per IP on `/api/ai-demo` |
+| **Input limits** | Cap request body and prompt size; reject unexpected methods |
+| **Container** | Run as a non‑root user and pin the Alpine version |
+
+The application does not store personal data. If prompts are later sent to a provider, the site should tell visitors.
 
 ---
 
-## 8. Future Enhancements
+## 8. Known gaps
+
+- The frontend cannot be built: it has no pages, lockfile or Tailwind CSS dependency.
+- `next.config.js` uses `output: 'standalone'`, but static hosting on Cloudflare Pages needs `output: 'export'`.
+- `deploy.zsh` cannot complete until the frontend builds.
+- There are no automated tests or CI.
+
+---
+
+## 9. Future enhancements
+
 | Idea | Priority | Notes |
 |------|----------|-------|
-| Add KV‑backed project editing UI (admin only) | Medium | Allows updating portfolio without redeploying backend container. |
-| Multi‑language support (i18n) | Low | Use Next.js i18n routing to reach non‑English recruiters. |
-| Automated resume PDF generation from the same data source | Low | Keep portfolio and résumé in sync. |
-| SEO & structured data (JSON‑LD) | High | Improves discoverability on search engines; already easy with Next.js `Head` component. |
+| SEO and structured data (JSON‑LD) | High | Improves discoverability |
+| Project editing backed by a key‑value store (admin only) | Medium | Updates content without redeploying the backend |
+| Multiple languages | Low | Reaches recruiters who do not read English |
+| Résumé PDF generated from project data | Low | Keeps portfolio and résumé in sync |
 
 ---
 
-## 9. References
-- Next.js Documentation – https://nextjs.org/docs
-- shadcn/ui – https://ui.shadcn.com/
-- Dockerfile Best Practices – https://docs.docker.com/develop/develop-images/dockerfile_best-practices/
-- Cloudflare Pages Deployments – https://developers.cloudflare.com/pages/
-- OpenAI API – https://platform.openai.com/docs/api-reference
+## 10. References
 
----
-
-*End of Design Document*
+- [Next.js documentation](https://nextjs.org/docs)
+- [shadcn/ui](https://ui.shadcn.com/)
+- [Docker build best practices](https://docs.docker.com/build/building/best-practices/)
+- [Cloudflare Pages](https://developers.cloudflare.com/pages/)
+- [Cloudflare Containers](https://developers.cloudflare.com/containers/)
+- [OpenAI API reference](https://platform.openai.com/docs/api-reference)
