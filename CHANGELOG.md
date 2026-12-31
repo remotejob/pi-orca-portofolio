@@ -17,9 +17,13 @@ First public deployment: 2026-12-31, <https://portafolio-pi.alexitalialainen.wor
 - Tests for the API and the Worker.
 - `deploy/deploy.zsh`, which checks, builds and deploys everything with the `cf` CLI.
 - Product and design documents, README files, `.gitignore`, this changelog and a work journal.
+- Russian version of the site at `/`, which is the default. English is at `/en/`, with a language switch in the menu.
+- Test that keeps the Russian and English content matched.
 
 ### Changed
 
+- The English page moved from `/` to `/en/`.
+- The typeface is Golos Text, because Familjen Grotesk has no Cyrillic.
 - Hosting is one Worker with static assets and a container, instead of Cloudflare Pages plus a separate API.
 - Next.js upgraded from 13.5 to 16, and React from 18 to 19.
 - The backend image runs as a non-root user on a distroless base.

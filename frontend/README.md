@@ -1,13 +1,15 @@
 # Portafolio‑PI Frontend
 
-One static page built with Next.js 16 (App Router), React 19, Tailwind CSS 4 and shadcn/ui style components.
+One static page in two languages, Russian at `/` and English at `/en/`, built with Next.js 16 (App Router), React 19, Tailwind CSS 4 and shadcn/ui style components.
 
 | Path | Contents |
 |------|----------|
-| `app/` | Page, layout, 404 page and design tokens (`globals.css`) |
-| `components/` | `AskPanel` (AI demo) and `Stop` (page section) |
+| `app/(ru)/`, `app/en/` | Layout and page for each language |
+| `app/` | 404 page in both languages and design tokens (`globals.css`) |
+| `components/` | `HomePage`, `Document` (outer HTML and metadata), `AskPanel` (AI demo) and `Stop` (page section) |
 | `components/ui/` | Button and textarea |
-| `lib/portfolio.ts` | Reads `backend/internal/portfolio/portfolio.json` at build time |
+| `lib/i18n.ts` | Interface text in both languages; a missing translation is a type error |
+| `lib/portfolio.ts` | Reads both content files in `backend/internal/portfolio/` at build time |
 | `public/_headers` | Security and cache headers applied by Cloudflare |
 
 ## Commands
@@ -20,6 +22,8 @@ One static page built with Next.js 16 (App Router), React 19, Tailwind CSS 4 and
 
 To work on the AI demo, run `npm run dev` in the repository root instead: it serves the page and the API on one address.
 
+The 404 page uses the experimental Next.js option `globalNotFound`, because each language has its own root layout. Check it when you upgrade Next.js.
+
 ## Search engines
 
-Pages are marked `noindex`. To allow indexing, set `robots.index` to `true` in `app/layout.tsx`.
+Pages are marked `noindex`. To allow indexing, set `robots.index` to `true` in `components/document.tsx`.

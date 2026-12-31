@@ -26,7 +26,7 @@ export interface Portfolio {
   skills: { group: string; items: { name: string; years: number }[] }[];
 }
 
-// Read at build time. The Go API embeds the same files, so the site and the API cannot disagree.
+// Read at build time. The Go API embeds the English file, and a Go test compares the two.
 // Both files list the same items in the same order; only the text differs.
 function read(file: string): Portfolio {
   return JSON.parse(readFileSync(join(process.cwd(), "../backend/internal/portfolio", file), "utf8"));
