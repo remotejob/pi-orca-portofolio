@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"unicode"
 )
 
 // ErrLimit means the daily number of model calls is used up.
@@ -32,19 +33,29 @@ type message struct {
 
 // Client sends chat requests to the model gateway.
 type Client struct {
-	url    string
-	system string
-	http   *http.Client
+	url     string
+	english string
+	russian string
+	http    *http.Client
 }
 
-func New(url, facts string, client *http.Client) *Client {
-	return &Client{url: url, system: instructions + facts, http: client}
+// New returns a client that answers from the facts in the language of the question.
+func New(url, englishFacts, russianFacts string, client *http.Client) *Client {
+	return &Client{url: url, english: instructions + englishFacts, russian: instructions + russianFacts, http: client}
+}
+
+// system returns the instructions and facts for one question. Any Cyrillic letter selects Russian.
+func (c *Client) system(question string) string {
+	if strings.ContainsFunc(question, func(r rune) bool { return unicode.Is(unicode.Cyrillic, r) }) {
+		return c.russian
+	}
+	return c.english
 }
 
 // Ask returns the model's answer to one question.
 func (c *Client) Ask(ctx context.Context, question string) (string, error) {
 	body, err := json.Marshal(map[string][]message{"messages": {
-		{Role: "system", Content: c.system},
+		{Role: "system", Content: c.system(question)},
 		{Role: "user", Content: question},
 	}})
 	if err != nil {

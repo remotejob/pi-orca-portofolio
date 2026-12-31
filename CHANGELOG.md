@@ -32,6 +32,7 @@ First public deployment: 2026-12-31, <https://portafolio-pi.alexitalialainen.wor
 
 ### Fixed
 
+- The AI demo answers Russian questions from the Russian texts, so project titles match the page.
 - An AI answer with a link no longer makes the page scroll sideways on phones.
 
 ### Removed

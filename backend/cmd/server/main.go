@@ -28,13 +28,13 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	facts, err := portfolio.Facts()
+	english, russian, err := portfolio.Facts()
 	if err != nil {
 		return err
 	}
 	var asker httpapi.Asker
 	if url := os.Getenv("AI_GATEWAY_URL"); url != "" {
-		asker = assistant.New(url, facts, &http.Client{Timeout: 30 * time.Second})
+		asker = assistant.New(url, english, russian, &http.Client{Timeout: 30 * time.Second})
 	}
 	port := os.Getenv("PORT")
 	if port == "" {

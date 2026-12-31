@@ -3,7 +3,6 @@ package portfolio
 import (
 	"encoding/json"
 	"fmt"
-	"os"
 	"regexp"
 	"slices"
 	"strings"
@@ -13,12 +12,8 @@ import (
 // TestRussianMatchesEnglish keeps portfolio.ru.json a translation of
 // portfolio.json: same structure and facts, different words.
 func TestRussianMatchesEnglish(t *testing.T) {
-	russian, err := os.ReadFile("portfolio.ru.json")
-	if err != nil {
-		t.Fatal(err)
-	}
 	var en, ru any
-	if err := json.Unmarshal(raw, &en); err != nil {
+	if err := json.Unmarshal(english, &en); err != nil {
 		t.Fatalf("parse portfolio.json: %v", err)
 	}
 	if err := json.Unmarshal(russian, &ru); err != nil {

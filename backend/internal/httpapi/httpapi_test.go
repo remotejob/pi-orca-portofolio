@@ -72,7 +72,7 @@ func TestAssistant(t *testing.T) {
 		_, _ = w.Write([]byte(reply))
 	}))
 	defer gateway.Close()
-	client := assistant.New(gateway.URL, "{}", gateway.Client())
+	client := assistant.New(gateway.URL, "{}", "{}", gateway.Client())
 
 	if got, err := client.Ask(t.Context(), "q"); err != nil || got != "hi" {
 		t.Errorf("Ask = %q, %v", got, err)
