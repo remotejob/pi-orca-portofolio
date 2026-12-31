@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { answerText } from "../src/answer";
 import { spend } from "../src/quota";
 import { route, type Backends } from "../src/router";
 
@@ -7,10 +6,11 @@ function backends(overrides: Partial<Backends> = {}) {
   return {
     api: vi.fn(overrides.api ?? (async () => new Response("api"))),
     assets: vi.fn(async () => new Response("asset")),
-    allowAsk: vi.fn(overrides.allowAsk ?? (async () => true)),
+    allowModel: vi.fn(overrides.allowModel ?? (async () => true)),
+    allowMcp: vi.fn(overrides.allowMcp ?? (async () => true)),
   };
 }
-const ask = () => new Request("http://site.test/api/ai-demo", { method: "POST", body: "{}" });
+const ask = () => new Request("http://site.test/api/agent", { method: "POST", body: "{}" });
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -26,15 +26,26 @@ describe("route", () => {
     const request = new Request("http://site.test/api/projects", { headers: { "x-request-id": "mine" } });
     await route(request, deps);
     expect(deps.api.mock.calls[0]?.[0].headers.get("x-request-id")).toMatch(/^[0-9a-f-]{36}$/);
-    expect(deps.allowAsk).not.toHaveBeenCalled();
+    expect(deps.allowModel).not.toHaveBeenCalled();
   });
 
   it("stops a visitor who asks too often before the container runs", async () => {
-    const deps = backends({ allowAsk: async () => false });
+    const deps = backends({ allowModel: async () => false });
     const response = await route(ask(), deps);
     expect(response.status).toBe(429);
     expect(response.headers.get("retry-after")).toBe("60");
     expect(deps.api).not.toHaveBeenCalled();
+  });
+
+  it("limits MCP separately and refuses other sites", async () => {
+    const mcp = (origin?: string) =>
+      new Request("http://site.test/mcp", { method: "POST", body: "{}", headers: origin ? { origin } : {} });
+    const deps = backends({ allowModel: async () => false });
+    expect((await route(mcp(), deps)).status).toBe(200);
+    expect((await route(mcp("http://site.test"), deps)).status).toBe(200);
+    expect((await route(mcp("http://evil.test"), deps)).status).toBe(403);
+    expect(deps.api).toHaveBeenCalledTimes(2);
+    expect((await route(mcp(), backends({ allowMcp: async () => false }))).status).toBe(429);
   });
 
   it("answers 503 without details when the container fails", async () => {
@@ -56,13 +67,4 @@ describe("spend", () => {
   it("starts again the next day", () => {
     expect(spend({ day: "2026-12-30", count: 2 }, now, 2)).toEqual({ day: "2026-12-31", count: 1 });
   });
-});
-
-describe("answerText", () => {
-  it.each([
-    [{ response: "a" }, "a"],
-    [{ choices: [{ message: { content: "b" } }] }, "b"],
-    [{ choices: [] }, ""],
-    [null, ""],
-  ])("reads %j", (output, text) => expect(answerText(output)).toBe(text));
 });

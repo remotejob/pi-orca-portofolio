@@ -6,12 +6,17 @@ Source for **Portafolio‑PI**, the portfolio site of Aleksander Mazurov, AI and
 
 ```text
 browser ── pages ─────> Workers static assets (Next.js export)
-        └─ /api/* ────> Worker ──> Durable Object ──> Go container :8080
+        └─ /api/*, /mcp > Worker ──> Durable Object ──> Go container :8080
                           ^                               │
                           └── model.internal (Workers AI) ┘
 ```
 
-The home page includes a live demo: visitors ask about the work, and a language model answers from the facts on the page.
+What the site does:
+
+- **Agent:** visitors ask about the work. The agent chooses what to look up, shows each lookup, and cites it in the answer.
+- **Vacancy check:** paste a job description and see each requirement with evidence, or as a gap.
+- **MCP server:** other AI assistants can use the same lookups at `/mcp`.
+- **Evals:** 24 questions with fixed rules test the agent. The page shows the latest saved result.
 
 ## Repository layout
 
@@ -20,6 +25,7 @@ The home page includes a live demo: visitors ask about the work, and a language 
 | `frontend/` | Next.js site (App Router, Tailwind CSS, shadcn/ui) |
 | `backend/` | Go API, Dockerfile and the site's content, `internal/portfolio/portfolio.ru.json` and `portfolio.json` |
 | `worker/` | Worker: routing, rate limit, container lifecycle, model gateway |
+| `evals/` | Test questions for the agent, the script that runs them, and the latest result |
 | `deploy/` | Deployment script |
 | `doc/` | Product and design documents |
 | `cloudflare.config.ts` | Worker, container and binding configuration |
@@ -30,7 +36,7 @@ Requires Node.js 22.19 or later and Docker, running. Go 1.26 or later is needed 
 
 ```bash
 npm ci
-npx cf auth login   # the AI demo calls the real Workers AI, also in development
+npx cf auth login   # the agent calls the real Workers AI, also in development
 npm run dev
 ```
 
@@ -49,14 +55,14 @@ npm test                       # Worker and Go tests
 
 Edit both files in `backend/internal/portfolio/` and deploy:
 
-- `portfolio.ru.json`: the Russian page, and the AI demo for questions in Russian.
-- `portfolio.json`: the English page, the API, and the AI demo for all other questions.
+- `portfolio.ru.json`: the Russian page, and the agent for questions in Russian.
+- `portfolio.json`: the English page, the API, and the agent for all other questions.
 
-A Go test fails when their structure, IDs, links or numbers differ. Buttons, headings and messages are in `frontend/lib/i18n.ts`.
+A Go test fails when their structure, IDs, links or numbers differ. Buttons, headings and messages are in `frontend/lib/i18n.ts`. Run the [evals](evals/README.md) after changing facts or prompts.
 
 ## Documentation
 
 - [Product overview](doc/PRODUCT.md)
 - [Design](doc/DESIGN.md): architecture, API, security and visual design
-- [Backend](backend/README.md), [frontend](frontend/README.md), [deployment](deploy/README.md)
+- [Backend](backend/README.md), [frontend](frontend/README.md), [deployment](deploy/README.md), [evals](evals/README.md)
 - [Changelog](CHANGELOG.md) and [work journal](WORK_JOURNAL.md)

@@ -26,7 +26,8 @@ SITE=https://portafolio-pi.alexitalialainen.workers.dev
 curl -s -o /dev/null -w '%{http_code}\n' $SITE/        # 200, Russian
 curl -s -o /dev/null -w '%{http_code}\n' $SITE/en/     # 200, English
 curl -s $SITE/api/projects                               # JSON; slower while the container starts
-curl -s -X POST $SITE/api/ai-demo -d '{"prompt":"How much Go experience?"}'
+curl -sN $SITE/api/agent -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"How much Go experience?"}]}'   # event stream
 npx cf containers applications list
 ```
 
@@ -40,7 +41,8 @@ This runs on a real account and can cost money. These limits bound it:
 
 | Item | Limit | Where |
 |------|-------|-------|
-| Questions per visitor | 5 a minute, per Cloudflare location | `cloudflare.config.ts` |
-| Model calls | 150 a day in total (UTC) | `worker/src/container.ts` |
-| Answer length | 400 tokens | `worker/src/gateway.ts` |
+| Questions and vacancy checks per visitor | 5 a minute, per Cloudflare location | `cloudflare.config.ts` |
+| MCP requests per visitor | 60 a minute, per Cloudflare location | `cloudflare.config.ts` |
+| Model calls | 150 a day in total (UTC). A question takes 2 or 3, a vacancy check 1 | `worker/src/container.ts` |
+| Answer length | 1800 tokens at most; the agent uses up to 600 | `worker/src/gateway.ts` |
 | Container | One `lite` instance, stopped after 5 idle minutes | `worker/src/container.ts` |

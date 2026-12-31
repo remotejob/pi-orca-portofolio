@@ -3,9 +3,8 @@ import type { ReactNode } from "react";
 import { golos } from "@/lib/font";
 import { dictionaries, LANGUAGES, type Locale } from "@/lib/i18n";
 import { portfolios } from "@/lib/portfolio";
+import { SITE } from "@/lib/site";
 import "@/app/globals.css";
-
-const SITE = "https://portafolio-pi.alexitalialainen.workers.dev";
 
 export function pageMetadata(locale: Locale): Metadata {
   const { name, role, lead } = portfolios[locale].profile;

@@ -1,6 +1,6 @@
 # Design Document – Portafolio‑PI
 
-*Version: 2.1*
+*Version: 3.0*
 *Created: 2024‑11‑01*
 *Last updated: 2026‑12‑31*
 *Author: Aleksander Mazurov*
@@ -9,11 +9,11 @@
 
 ## 1. Overview
 
-Portafolio‑PI is a one‑page portfolio with a live AI demo. It has three parts, deployed together as one Cloudflare Worker:
+Portafolio‑PI is a one‑page portfolio with an agent that visitors can question and inspect. It has three parts, deployed together as one Cloudflare Worker:
 
 1. **Frontend:** a static Next.js page, in Russian at `/` and in English at `/en/`.
 2. **Worker:** serves the page, protects the API and manages the container.
-3. **Backend:** a Go API in a container.
+3. **Backend:** a Go API, agent and MCP server in a container.
 
 ---
 
@@ -21,7 +21,7 @@ Portafolio‑PI is a one‑page portfolio with a live AI demo. It has three part
 
 ```text
 browser ── pages ─────> Workers static assets
-        └─ /api/* ────> Worker ──> ApiContainer (Durable Object) ──> Go API :8080
+        └─ /api/*, /mcp > Worker ──> ApiContainer (Durable Object) ──> Go API :8080
                           ^                                            │
                           └────── ModelGateway ── http://model.internal┘
                                        └──> Workers AI
@@ -34,14 +34,24 @@ browser ── pages ─────> Workers static assets
 | The container has no internet access | It can reach only the model gateway in the Worker |
 | Workers AI instead of an external provider | No API key to store or leak |
 | Content in `portfolio.json` and its Russian twin `portfolio.ru.json` | The pages, the API and the model use the same facts; a test compares the two files |
+| The agent uses two model calls, one that can only choose lookups and one that writes | With a single call the model skipped the lookups and invented facts with false citations |
+| The agent and the MCP server share one set of lookups | One place to test, and both give the same facts |
+| Evals use fixed rules | Repeatable and cheap; a second model as judge would add its own errors |
 | A separate address for each language, no redirect | Every page can be linked and cached, and Russian stays the default |
 
-### An AI demo request
+### A question to the agent
 
 1. The Worker checks the visitor's rate limit.
 2. The Durable Object starts the container if needed and waits for `/healthz`.
-3. The Go API validates the question, adds the instructions and facts, and calls `model.internal`.
-4. The gateway counts the call against the daily limit and runs the model, `@cf/google/gemma-4-26b-a4b-it`.
+3. **Plan:** the model gets the lookups as tools and the conversation as data. If it chooses none, the agent asks once more, then continues without facts.
+4. **Look up:** Go code runs the lookups, at most 8, and sends each one to the page as a `step`.
+5. **Write:** the model gets only what was found, and its answer is streamed. The page links a citation only when the agent read that source.
+
+Every model call goes through the gateway, which counts it against the daily limit and runs `@cf/google/gemma-4-26b-a4b-it`.
+
+### A vacancy check
+
+One model call returns the requirements as JSON that follows a schema. The backend sends each finished item at once, after checking it: evidence must exist and relate to the requirement, a match without evidence becomes "partly", and years come from the content file.
 
 ---
 
@@ -51,40 +61,61 @@ browser ── pages ─────> Workers static assets
 |-----------|------------|
 | Frontend | Next.js 16 static export, React 19, TypeScript, Tailwind CSS 4, shadcn/ui |
 | Worker | TypeScript, Durable Object with SQLite storage, rate limiting binding |
-| Backend | Go 1.26, standard library, distroless image |
+| Backend | Go 1.26, official MCP Go SDK, distroless image |
 | Tooling | Cloudflare `cf` CLI, Vite, Vitest |
 
 ---
 
 ## 4. API
 
-Responses are JSON, and project texts are in English. Errors have the form `{"error": "message"}`. The page shows its own message for each status, in the visitor's language. The model answers in the language of the question; a question with Cyrillic letters gets the Russian facts, any other the English ones.
+Errors have the form `{"error": "message"}`. The page shows its own message for each status, in the visitor's language.
 
 | Endpoint | Result |
 |----------|--------|
-| `GET /api/projects` | All projects |
+| `GET /api/projects` | All projects, in English |
 | `GET /api/projects/{id}` | One project, or 404 |
-| `POST /api/ai-demo` | An answer to a question about the portfolio |
+| `POST /api/agent` | An answer about the portfolio, as an event stream |
+| `POST /api/match` | A vacancy report, as an event stream |
+| `/mcp` | MCP server, Streamable HTTP, without sessions or sign-in |
 
-A project has `id`, `title`, `date`, `description`, `tags`, `results`, `limitations` and `url`.
-
-### `POST /api/ai-demo`
-
-```json
-{ "prompt": "How much Kubernetes experience?" }
-```
+### `POST /api/agent`
 
 ```json
-{ "response": "Aleksander Mazurov has 5 years of experience with Kubernetes." }
+{ "messages": [{ "role": "user", "content": "How much Kubernetes experience?" }] }
 ```
+
+Up to 12 messages, alternating, the last one from the user and at most 500 characters long. The language of the last message decides which content is used: Russian if it has Cyrillic letters, otherwise English.
+
+| Event | Data |
+|-------|------|
+| `step` | `tool`, `input`, `sources`, `failed` |
+| `text` | `text`: the next part of the answer, with citations as `[[source]]` |
+| `done` | `calls`, `ms`, `inputTokens`, `outputTokens` |
+| `error` | `status`: the failure after the stream has started |
+
+### `POST /api/match`
+
+```json
+{ "vacancy": "Senior engineer. Requirements: ...", "lang": "en" }
+```
+
+The vacancy has 40 to 6000 characters. Each `item` event has `requirement`, `verdict` (`strong`, `partial` or `gap`), `reason`, `skills` and `sources`. The stream ends with `done` or `error`.
+
+### Status codes
 
 | Status | When |
 |--------|------|
-| 400 | Invalid JSON, or a question that is not 1 to 500 characters |
+| 400 | Invalid JSON, or a text that is too short or too long |
+| 403 | An MCP request from another website |
 | 405 | Wrong method |
-| 429 | Visitor limit or daily limit reached |
+| 422 | The text is not a vacancy |
+| 429 | Visitor limit (with `Retry-After`) or daily limit reached |
 | 502 | The model did not answer |
 | 503 | The container is unavailable |
+
+### MCP tools
+
+`list_projects`, `read_project`, `look_up_skills`, `read_experience` and `read_contact`. All are read-only and take an optional `lang`. They use no model.
 
 ---
 
@@ -93,11 +124,12 @@ A project has `id`, `title`, `date`, `description`, `tags`, `results`, `limitati
 | Area | Measure |
 |------|---------|
 | **Cost** | Per‑visitor and daily limits, short answers, one small container |
-| **Input** | 4 KB body limit and 500 character limit |
-| **Prompt injection** | The model has only public facts and no tools, so a successful attack yields text and nothing else |
+| **Input** | Limits on body size, message length and number of messages |
+| **Prompt injection** | The model has only public facts and read-only lookups, so a successful attack yields text and nothing else. The evals include such attacks |
+| **MCP** | Read-only, 60 requests a minute per visitor, and requests from other websites are refused |
 | **Container** | Non‑root user, no shell, no internet access |
 | **Browser** | Content Security Policy and other headers in `frontend/public/_headers` |
-| **Personal data** | The application does not store questions or IP addresses. The page tells visitors that Workers AI processes their questions |
+| **Personal data** | The application does not store questions, vacancies or IP addresses. The page tells visitors that Workers AI processes them |
 
 The Content Security Policy allows inline scripts, because the Next.js static export needs them.
 
@@ -115,7 +147,7 @@ A single page in the manner of https://bazukin.dev: one line runs from the first
 | Text | `#191c40`; secondary `#565b80` |
 | Motion | The line grows once on load; off when the visitor prefers reduced motion |
 
-The AI demo sits in the first screen, because it shows the work instead of describing it. Every project lists its limitations next to its results. Tokens are in `frontend/app/globals.css`.
+The agent sits in the first screen, because it shows the work instead of describing it. Its lookups are numbered stops on a small copy of the line, and citations repeat those numbers. A citation leads to the project and highlights it; the page never scrolls by itself. Filled, half filled and empty stops mean match, partly and gap. Every project lists its limitations next to its results. Tokens are in `frontend/app/globals.css`.
 
 ---
 
@@ -123,13 +155,15 @@ The AI demo sits in the first screen, because it shows the work instead of descr
 
 - No CI: checks run in the deployment script.
 - No automated browser tests.
+- The evals do not cover the vacancy check, and they run by hand.
+- The agent can be too cautious when it is asked to recommend a project, mostly in Russian.
 - The CV is available only in Russian.
 
 ## 8. Future enhancements
 
 | Idea | Priority |
 |------|----------|
-| Custom domain and structured data | High |
+| Custom domain | High |
 | CI with preview deployments | Medium |
 | Privacy‑friendly visit statistics | Low |
 
@@ -140,5 +174,6 @@ The AI demo sits in the first screen, because it shows the work instead of descr
 - [Next.js static exports](https://nextjs.org/docs/app/guides/static-exports)
 - [Cloudflare Containers](https://developers.cloudflare.com/containers/)
 - [Workers AI](https://developers.cloudflare.com/workers-ai/)
+- [Model Context Protocol](https://modelcontextprotocol.io/)
 - [Cloudflare CLI](https://developers.cloudflare.com/cf/)
 - [shadcn/ui](https://ui.shadcn.com/)

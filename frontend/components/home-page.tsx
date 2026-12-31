@@ -1,22 +1,38 @@
 import { ArrowUpRight, Download } from "lucide-react";
-import { AskPanel } from "@/components/ask-panel";
+import { AgentPanel } from "@/components/agent-panel";
+import { MatchPanel } from "@/components/match-panel";
 import { Stop } from "@/components/stop";
 import { Button } from "@/components/ui/button";
 import portrait from "@/assets/portrait.webp";
-import { dictionaries, LANGUAGES, type Locale } from "@/lib/i18n";
+import { evals } from "@/lib/evals";
+import { dictionaries, fill, LANGUAGES, type Locale } from "@/lib/i18n";
 import { portfolios } from "@/lib/portfolio";
+import { SITE } from "@/lib/site";
 import { unbroken } from "@/lib/unbroken";
 
-const SECTIONS = ["projects", "experience", "skills", "contact"] as const;
+const SECTIONS = ["match", "projects", "experience", "skills", "inside", "contact"] as const;
+const REPOSITORY = "https://github.com/remotejob/pi-orca-portofolio";
 
 export function HomePage({ locale }: { locale: Locale }) {
   const { profile, projects, jobs, skills } = portfolios[locale];
   const t = dictionaries[locale];
   // Labels are translated, so these two are known by their place: always first in the file.
-  const [contact, cv] = profile.links;
+  const [contact, cv, ...accounts] = profile.links;
+  const sources = { ...t.sources, ...Object.fromEntries(projects.map((project) => [project.id, project.title])) };
+  const person = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.name,
+    jobTitle: profile.role,
+    description: profile.lead,
+    url: SITE,
+    sameAs: accounts.map((link) => link.url),
+    knowsAbout: skills.flatMap((group) => group.items.map((item) => item.name)),
+  };
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:m-3 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus-visible:outline-white"
@@ -51,7 +67,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         </header>
         <div className="track [--first-stop:3.5rem] sm:[--first-stop:5.5rem]">
           <div aria-hidden className="line line-start" />
-          <main id="main" className="grid gap-12 pt-12 pb-16 sm:pt-20 sm:pb-24 lg:grid-cols-[1fr_26rem] lg:gap-16">
+          <main id="main" className="grid gap-12 pt-12 pb-16 sm:pt-20 sm:pb-24 lg:grid-cols-[1fr_minmax(0,31rem)] lg:gap-14">
             <div>
               <h1 className="station text-[clamp(2.5rem,12.5vw,3rem)] font-bold tracking-tight sm:text-7xl">{profile.name}</h1>
               <p className="mt-4 text-2xl font-semibold text-accent sm:text-3xl">{unbroken(profile.role)}</p>
@@ -80,15 +96,25 @@ export function HomePage({ locale }: { locale: Locale }) {
                 </Button>
               </div>
             </div>
-            <AskPanel text={t.ask} />
+            <AgentPanel
+              locale={locale}
+              text={t.agent}
+              errors={t.errors}
+              sources={sources}
+              addresses={[...profile.links, ...projects].map((item) => item.url)}
+            />
           </main>
         </div>
       </div>
 
+      <Stop id="match" title={t.match.title}>
+        <MatchPanel locale={locale} text={t.match} errors={t.errors} sources={sources} />
+      </Stop>
+
       <Stop id="projects" title={t.menu.projects}>
         <ul className="divide-y-2 divide-border border-y-2 border-border">
           {projects.map((project) => (
-            <li key={project.id} className="grid gap-x-10 gap-y-5 py-8 lg:grid-cols-[19rem_1fr]">
+            <li key={project.id} id={project.id} className="found grid gap-x-10 gap-y-5 py-8 lg:grid-cols-[19rem_1fr]">
               <div>
                 <h3 className="text-2xl font-bold">
                   <a
@@ -152,6 +178,70 @@ export function HomePage({ locale }: { locale: Locale }) {
         </p>
       </Stop>
 
+      <Stop id="inside" title={t.inside.title}>
+        <ol className="grid gap-x-10 gap-y-6 md:grid-cols-3">
+          {t.inside.steps.map((step) => (
+            <li key={step.name}>
+              <h3 className="text-2xl font-bold">{step.name}</h3>
+              <p className="mt-2">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-6 max-w-[70ch] text-muted-foreground">{t.inside.reason}</p>
+
+        <div className="mt-12 grid gap-x-14 gap-y-12 lg:grid-cols-2">
+          <div>
+            <h3 className="text-2xl font-bold">{t.inside.testsTitle}</h3>
+            <p className="mt-3">
+              {fill(t.inside.testsLead, {
+                passed: evals.passed,
+                total: evals.total,
+                date: new Date(evals.date)
+                  .toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" })
+                  .replace(/\sг\.$/, ""),
+              })}
+            </p>
+            <dl className="mt-4">
+              {evals.categories.map(({ category, results }) => (
+                <div
+                  key={category}
+                  className="flex flex-wrap items-center justify-between gap-x-4 border-b border-border py-2"
+                >
+                  <dt>{t.inside.categories[category]}</dt>
+                  <dd className="flex items-center gap-1.5 font-semibold">
+                    {results.map((result) => (
+                      <span
+                        key={result.id}
+                        aria-hidden
+                        className={`verdict ${result.passed ? "verdict-strong" : "verdict-gap"}`}
+                      />
+                    ))}
+                    <span className="ml-2">
+                      {results.filter((result) => result.passed).length}/{results.length}
+                    </span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4">
+              <a
+                href={`${REPOSITORY}/tree/main/evals`}
+                className="font-semibold underline decoration-accent decoration-2 hover:decoration-foreground"
+              >
+                {t.inside.testsLink}
+              </a>
+            </p>
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-2xl font-bold">{t.inside.mcpTitle}</h3>
+            <p className="mt-3">{t.inside.mcpLead}</p>
+            <pre className="mt-4 rounded-md bg-deep p-4 text-sm break-words whitespace-pre-wrap text-white">
+              <code>{`${SITE}/mcp\n\nclaude mcp add --transport http mazurov ${SITE}/mcp`}</code>
+            </pre>
+          </div>
+        </div>
+      </Stop>
+
       <Stop id="contact" title={t.menu.contact} className="bg-deep text-white" last>
         <p className="max-w-[45ch] text-2xl leading-snug">{profile.availability} {t.writeIn}</p>
         <ul className="mt-8 grid gap-x-10 gap-y-4 text-lg sm:grid-cols-2 lg:grid-cols-3">
@@ -166,7 +256,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         </ul>
         <p className="mt-14 max-w-[65ch] text-panel-muted">
           {t.about}{" "}
-          <a href="https://github.com/remotejob/pi-orca-portofolio" className="text-white underline">
+          <a href={REPOSITORY} className="text-white underline">
             {t.source}
           </a>
           .

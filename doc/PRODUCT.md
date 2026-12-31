@@ -40,7 +40,11 @@
 | Simple, protocol‑type navigation | Minimalist page flow focusing on project highlights | Recruiters find the most relevant info fast | Live |
 | Frontend built with modern web stack | Next.js (app router) + TypeScript + shadcn/ui (Tailwind), responsive design | Demonstrates up‑to‑date front‑end skills | Live |
 | Two languages | Russian by default at `/`, English at `/en/`, with a visible switch | Recruiters read the site in their own language | Live |
-| Go backend API | RESTful endpoints serving project data, AI demo snippets | Shows backend and Go proficiency | Live |
+| Go backend API | Project data, the agent, the vacancy check and an MCP server | Shows backend and Go proficiency | Live |
+| Agent | Answers questions about the work, shows its lookups and cites them | Recruiters get a checkable answer fast | Live |
+| Vacancy check | Each requirement of a job description with evidence, or as a gap | Shows the fit for one specific job, honestly | Live |
+| MCP server | The portfolio as tools for other AI assistants | Shows AI integration skills in use | Live |
+| Public test results | 24 questions with fixed rules, results on the page | Shows how the agent is checked | Live |
 | Cloudflare deployment | Static site and API container behind one Cloudflare Worker | Validates cloud‑native and DevOps expertise | Live, deployed manually |
 | Project showcase sections | AI engineering demos, DevOps pipelines, code samples | Provides concrete evidence of capability | Live: five projects with results and limitations |
 
@@ -49,9 +53,9 @@
 ## 5. Technical Overview
 - **Platform:** Web (static site + containerised API)
 - **Frontend:** Next.js (app router) + TypeScript + shadcn/ui – responsive, SEO‑friendly
-- **Backend:** Go (`net/http`) – serves JSON API & demo endpoints
+- **Backend:** Go (`net/http`) – JSON API, agent and MCP server
 - **Deployment:** one Cloudflare Worker with a container – manual, see [deploy/README.md](../deploy/README.md)
-- **Integrations:** GitHub for source control, Cloudflare Workers AI for the demo
+- **Integrations:** GitHub for source control, Cloudflare Workers AI for the agent and the vacancy check
 
 ---
 
@@ -78,6 +82,7 @@ The original targets (Nov 2024 – Feb 2025) have passed, and new dates have not
 |-------|-----------|--------|
 | **Current** | MVP with basic navigation, Next.js frontend, Go API and Cloudflare deployment | Done |
 | **Next** | Connect the AI demo endpoint to a model | Done |
+| **Next** | Agent with visible lookups, vacancy check, MCP server and evals | Done |
 | **Later** | CI/CD pipeline with automated tests and preview deployments | Not started |
 | **Future** | Analytics dashboard (visits, source) to measure recruiter interest | Not started |
 
