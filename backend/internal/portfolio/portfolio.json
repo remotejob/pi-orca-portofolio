@@ -1,0 +1,366 @@
+{
+  "profile": {
+    "name": "Aleksander Mazurov",
+    "role": "AI and DevOps engineer",
+    "lead": "I build AI agents and the infrastructure they run on.",
+    "summary": "Ten years of backend and infrastructure work: services in Go, Linux, Docker, Kubernetes and the major cloud platforms. For the last four years I have worked in AI: LLM integration, AI agents, fine-tuning and MLOps.",
+    "availability": "Looking for work in AI. Based in Helsinki, working remotely.",
+    "languages": "Russian (native), English (C1), Italian (C1)",
+    "links": [
+      {
+        "label": "Contact form",
+        "text": "mazurov.net/contact",
+        "url": "https://mazurov.net/contact"
+      },
+      {
+        "label": "CV",
+        "text": "PDF, in Russian",
+        "url": "https://mazurov.net/mazurov_cv_ru.pdf"
+      },
+      {
+        "label": "GitLab",
+        "text": "gitlab.com/remotejob",
+        "url": "https://gitlab.com/remotejob"
+      },
+      {
+        "label": "GitHub",
+        "text": "github.com/remotejob",
+        "url": "https://github.com/remotejob"
+      },
+      {
+        "label": "Hugging Face",
+        "text": "huggingface.co/remotejob",
+        "url": "https://huggingface.co/remotejob"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "ai-agents-in-go",
+      "title": "An AI agent in Go without a framework",
+      "date": "December 2026",
+      "description": "Takes a task in plain text, runs terminal commands by itself and reports the result. In chat it asks before running commands, until the user allows all.",
+      "tags": [
+        "Go",
+        "Bubble Tea",
+        "OpenAI API",
+        "Anthropic API"
+      ],
+      "results": [
+        "A prime numbers task: gpt-oss-120b succeeded in 2 of 2 manual runs, in 5–12 seconds.",
+        "A memory test with an 8192-token context, one run each: the new memory code kept all four facts on both models tried. Without it, gpt-oss-120b lost all four.",
+        "59 test functions."
+      ],
+      "limitations": [
+        "No sandbox: commands run with the user’s permissions.",
+        "Long tasks with a small context are unreliable."
+      ],
+      "url": "https://gitlab.com/ai-agents-dev/ai-agents-in-go"
+    },
+    {
+      "id": "gpu-homelab-use",
+      "title": "An AI model on an old 8 GB graphics card",
+      "date": "December 2026",
+      "description": "Gemma 4 12B runs at home on a Radeon RX 570. I set up a model server, Plinth, and compared it with Ollama on the same model file.",
+      "tags": [
+        "Linux",
+        "llama.cpp",
+        "Vulkan",
+        "Plinth",
+        "Ollama",
+        "systemd"
+      ],
+      "results": [
+        "The same test takes 175 seconds with Plinth and 232 with Ollama, both with the whole model on the card.",
+        "Idle power fell from about 46 to 32 W."
+      ],
+      "limitations": [
+        "One computer, one card, 2–3 runs per case.",
+        "The test script and raw logs are not in the repository."
+      ],
+      "url": "https://gitlab.com/development-ai/gpu-homelab-use"
+    },
+    {
+      "id": "simple-harness-agent",
+      "title": "A minimal base for an AI agent in TypeScript",
+      "date": "August 2026",
+      "description": "About 355 lines of code that give a language model four actions: read, create and edit files, and run commands.",
+      "tags": [
+        "TypeScript",
+        "Node.js",
+        "Anthropic SDK"
+      ],
+      "results": [
+        "Runs without a build step, with one runtime dependency.",
+        "5 tests."
+      ],
+      "limitations": [
+        "No streaming, saved conversations or retries.",
+        "Commands are not limited to the working folder; the program asks first."
+      ],
+      "url": "https://gitlab.com/ai-agents-dev/simple-harness-agent"
+    },
+    {
+      "id": "sandbox-sdk-cloudflare",
+      "title": "Trying the Cloudflare Sandbox SDK",
+      "date": "May 2026",
+      "description": "A small service that runs a preset command in an isolated Cloudflare container. A learning project.",
+      "tags": [
+        "TypeScript",
+        "Cloudflare Workers",
+        "Docker"
+      ],
+      "results": [
+        "Taken as far as deployment. There are no measured results."
+      ],
+      "limitations": [
+        "Preset commands only, and one shared sandbox.",
+        "No access control or automated tests."
+      ],
+      "url": "https://gitlab.com/ai-agents-dev/sandbox-sdk-cloudflare"
+    },
+    {
+      "id": "openai-sdk-cloudflare",
+      "title": "One question for several AI models",
+      "date": "May 2026",
+      "description": "A Go program that sends the same question to a list of models through Cloudflare AI Gateway and shows the time, token count and answer. A learning project.",
+      "tags": [
+        "Go",
+        "openai-go",
+        "Cloudflare AI Gateway"
+      ],
+      "results": [
+        "No measured results: the repository records no successful answer from any model."
+      ],
+      "limitations": [
+        "The Workers AI model in the list does not work.",
+        "Requests go one at a time. No automated tests."
+      ],
+      "url": "https://gitlab.com/ai-agents-dev/openai-sdk-cloudflare"
+    }
+  ],
+  "jobs": [
+    {
+      "years": "Since 2018",
+      "role": "Freelance programmer",
+      "place": "",
+      "work": "Backend and infrastructure, with the last four years in AI"
+    },
+    {
+      "years": "2017–2018",
+      "role": "Programmer",
+      "place": "Middlesex University, London",
+      "work": "Big data in an EU project"
+    },
+    {
+      "years": "2015–2017",
+      "role": "Freelance programmer",
+      "place": "Hanko, Finland",
+      "work": ""
+    },
+    {
+      "years": "2009–2015",
+      "role": "Programmer",
+      "place": "Krasava Oy, Espoo",
+      "work": "Telecommunications and web"
+    },
+    {
+      "years": "1998–2009",
+      "role": "Programmer",
+      "place": "X-Phone-Com Oy, Helsinki",
+      "work": "Telecommunications"
+    }
+  ],
+  "skills": [
+    {
+      "group": "AI and machine learning",
+      "items": [
+        {
+          "name": "PyTorch",
+          "years": 4
+        },
+        {
+          "name": "Hugging Face Transformers",
+          "years": 4
+        },
+        {
+          "name": "Model fine-tuning",
+          "years": 4
+        },
+        {
+          "name": "NLP",
+          "years": 4
+        },
+        {
+          "name": "LLM APIs",
+          "years": 2
+        },
+        {
+          "name": "AI agents",
+          "years": 2
+        },
+        {
+          "name": "Prompt engineering",
+          "years": 2
+        },
+        {
+          "name": "RAG",
+          "years": 1
+        },
+        {
+          "name": "MCP servers",
+          "years": 1
+        }
+      ]
+    },
+    {
+      "group": "Programming",
+      "items": [
+        {
+          "name": "Go",
+          "years": 10
+        },
+        {
+          "name": "Java",
+          "years": 5
+        },
+        {
+          "name": "Python",
+          "years": 4
+        },
+        {
+          "name": "JavaScript",
+          "years": 3
+        },
+        {
+          "name": "C",
+          "years": 2
+        },
+        {
+          "name": "TypeScript",
+          "years": 1
+        }
+      ]
+    },
+    {
+      "group": "Infrastructure",
+      "items": [
+        {
+          "name": "Linux",
+          "years": 10
+        },
+        {
+          "name": "Git",
+          "years": 10
+        },
+        {
+          "name": "Docker",
+          "years": 8
+        },
+        {
+          "name": "Kubernetes",
+          "years": 5
+        },
+        {
+          "name": "GitLab CI/CD",
+          "years": 5
+        },
+        {
+          "name": "Helm",
+          "years": 2
+        },
+        {
+          "name": "Terraform",
+          "years": 2
+        },
+        {
+          "name": "GitHub Actions",
+          "years": 2
+        }
+      ]
+    },
+    {
+      "group": "Cloud platforms",
+      "items": [
+        {
+          "name": "Google Cloud",
+          "years": 10
+        },
+        {
+          "name": "DigitalOcean",
+          "years": 8
+        },
+        {
+          "name": "Cloudflare",
+          "years": 6
+        },
+        {
+          "name": "Oracle Cloud",
+          "years": 4
+        },
+        {
+          "name": "AWS",
+          "years": 3
+        },
+        {
+          "name": "Yandex Cloud",
+          "years": 2
+        }
+      ]
+    },
+    {
+      "group": "Databases and messaging",
+      "items": [
+        {
+          "name": "MySQL",
+          "years": 10
+        },
+        {
+          "name": "SQLite",
+          "years": 10
+        },
+        {
+          "name": "PostgreSQL",
+          "years": 5
+        },
+        {
+          "name": "MongoDB",
+          "years": 2
+        },
+        {
+          "name": "NATS",
+          "years": 2
+        }
+      ]
+    },
+    {
+      "group": "Observability",
+      "items": [
+        {
+          "name": "Grafana",
+          "years": 3
+        },
+        {
+          "name": "Prometheus",
+          "years": 3
+        },
+        {
+          "name": "Loki",
+          "years": 3
+        },
+        {
+          "name": "OpenTelemetry",
+          "years": 2
+        },
+        {
+          "name": "Grafana Tempo",
+          "years": 2
+        },
+        {
+          "name": "Jaeger",
+          "years": 2
+        }
+      ]
+    }
+  ]
+}

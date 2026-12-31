@@ -1,0 +1,26 @@
+{
+  "name": "portafolio-pi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "postinstall": "npm --prefix frontend install --no-audit --no-fund",
+    "build:site": "npm --prefix frontend run build",
+    "dev": "npm run build:site && cf dev",
+    "build": "npm run build:site && cf build",
+    "typecheck": "tsc --project tsconfig.json && npm --prefix frontend run typecheck",
+    "test": "vitest run && cd backend && go vet ./... && go test ./...",
+    "deploy": "./deploy/deploy.zsh"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.2.3",
+    "@cloudflare/workers-types": "5.20261229.1",
+    "cf": "1.4.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

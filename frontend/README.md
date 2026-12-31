@@ -1,32 +1,25 @@
 # Portafolio‑PI Frontend
 
-Next.js 13.5 and TypeScript project for the portfolio site.
+One static page built with Next.js 16 (App Router), React 19, Tailwind CSS 4 and shadcn/ui style components.
 
-> **Status:** configuration only. There is no `app/` directory yet, so `npm run dev` and `npm run build` will not work until the first page is added.
+| Path | Contents |
+|------|----------|
+| `app/` | Page, layout, 404 page and design tokens (`globals.css`) |
+| `components/` | `AskPanel` (AI demo) and `Stop` (page section) |
+| `components/ui/` | Button and textarea |
+| `lib/portfolio.ts` | Reads `backend/internal/portfolio/portfolio.json` at build time |
+| `public/_headers` | Security and cache headers applied by Cloudflare |
 
-## Stack
-
-- **Next.js 13.5.6** with React 18.2, intended for the App Router
-- **TypeScript 5.2**
-- **shadcn/ui**: supporting packages are declared, but no components have been generated
-
-## Remaining setup
-
-1. Run `npm install` and commit `package-lock.json`, which `npm ci` needs.
-2. Add `app/layout.tsx` and `app/page.tsx`.
-3. Install and configure Tailwind CSS, which is not yet in `package.json`.
-4. Initialise shadcn/ui and generate the components.
-5. For Cloudflare Pages, change `output` in `next.config.js` from `standalone` to `export`. See [deploy/README.md](../deploy/README.md).
-
-## Scripts
+## Commands
 
 | Command | Purpose |
 |---------|---------|
-| `npm run dev` | Development server at http://localhost:3000 |
-| `npm run build` | Production build |
-| `npm start` | Serve the production build |
-| `npm run lint` | Run ESLint |
+| `npm run dev` | Development server for the page alone |
+| `npm run build` | Static export to `out/` |
+| `npm run typecheck` | Type check |
 
-## Backend URL
+To work on the AI demo, run `npm run dev` in the repository root instead: it serves the page and the API on one address.
 
-The planned convention is `NEXT_PUBLIC_API_URL`, for example `http://localhost:8080` during development. No code reads it yet, and browser calls to a different origin also need CORS support in the backend.
+## Search engines
+
+Pages are marked `noindex`. To allow indexing, set `robots.index` to `true` in `app/layout.tsx`.

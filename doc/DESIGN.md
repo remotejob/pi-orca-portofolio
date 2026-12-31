@@ -1,170 +1,145 @@
 # Design Document – Portafolio‑PI
 
-*Version: 1.2*
+*Version: 2.0*
 *Created: 2024‑11‑01*
 *Last updated: 2026‑12‑31*
 *Author: Aleksander Mazurov*
-
-This document separates what is **implemented** from what is **planned**.
 
 ---
 
 ## 1. Overview
 
-Portafolio‑PI is a simple web portfolio showcasing AI engineering, DevOps and Go backend development. It has three parts:
+Portafolio‑PI is a one‑page portfolio with a live AI demo. It has three parts, deployed together as one Cloudflare Worker:
 
-1. **Frontend:** a Next.js and TypeScript site styled with shadcn/ui and Tailwind CSS. *Planned; only the project configuration exists.*
-2. **Backend API:** a Go service exposing JSON endpoints, packaged as a Docker image. *Implemented with sample data.*
-3. **Deployment:** Cloudflare Pages for the frontend and Cloudflare Containers for the backend, run manually. *In progress.*
+1. **Frontend:** a static Next.js page.
+2. **Worker:** serves the page, protects the API and manages the container.
+3. **Backend:** a Go API in a container.
 
 ---
 
-## 2. Target architecture
+## 2. Architecture
 
 ```text
-+-----------+   HTTPS   +----------------------------+
-|  Browser  | --------> | Cloudflare Pages           |
-|           |           | Next.js static export      |
-|           |           +----------------------------+
-|           |
-|           |   JSON    +----------------------------+       +---------------+
-|           | --------> | Cloudflare Containers      | ----> | AI provider   |
-+-----------+           | Go API                     |       | (planned)     |
-                        +----------------------------+       +---------------+
+browser ── pages ─────> Workers static assets
+        └─ /api/* ────> Worker ──> ApiContainer (Durable Object) ──> Go API :8080
+                          ^                                            │
+                          └────── ModelGateway ── http://model.internal┘
+                                       └──> Workers AI
 ```
 
-The browser loads the static site and calls the API directly, so the API needs CORS support. The visual direction is a clean, single‑page landing layout inspired by https://bazukin.dev.
+| Decision | Reason |
+|----------|--------|
+| One Worker instead of Pages plus a separate API | One address, so no CORS, and one deployment |
+| Static files bypass the Worker | The page stays up when the API does not |
+| The container has no internet access | It can reach only the model gateway in the Worker |
+| Workers AI instead of an external provider | No API key to store or leak |
+| One content file, `portfolio.json` | The page, the API and the model use the same facts |
+
+### An AI demo request
+
+1. The Worker checks the visitor's rate limit.
+2. The Durable Object starts the container if needed and waits for `/healthz`.
+3. The Go API validates the question, adds the instructions and facts, and calls `model.internal`.
+4. The gateway counts the call against the daily limit and runs the model, `@cf/google/gemma-4-26b-a4b-it`.
 
 ---
 
 ## 3. Components
 
-| Component | Technology | Implemented | Planned |
-|-----------|------------|-------------|---------|
-| **Frontend** | Next.js 13.5, TypeScript | Package manifest and Next.js configuration | Pages, Tailwind CSS, shadcn/ui components, API client, SEO metadata |
-| **Backend** | Go 1.23, `net/http` | Both endpoints, configurable port | Real project data, input limits, CORS, tests |
-| **AI demo** | External API, e.g. OpenAI | Stub that echoes the prompt | Server‑side provider call |
-| **Packaging** | Docker multi‑stage build | Backend image | Frontend build output for Pages |
-| **Deployment** | `deploy/deploy.zsh` | Image build and push steps | Working end‑to‑end release |
+| Component | Technology |
+|-----------|------------|
+| Frontend | Next.js 16 static export, React 19, TypeScript, Tailwind CSS 4, shadcn/ui |
+| Worker | TypeScript, Durable Object with SQLite storage, rate limiting binding |
+| Backend | Go 1.26, standard library, distroless image |
+| Tooling | Cloudflare `cf` CLI, Vite, Vitest |
 
 ---
 
-## 4. Directory structure
+## 4. API
 
-```text
-pi-orca-portofolio/
-├── README.md
-├── backend/
-│   ├── cmd/server/main.go    # Entry point, handlers and sample data
-│   ├── Dockerfile
-│   ├── README.md
-│   └── go.mod
-├── deploy/
-│   ├── README.md
-│   └── deploy.zsh
-├── doc/
-│   ├── DESIGN.md
-│   └── PRODUCT.md
-└── frontend/
-    ├── README.md
-    ├── next.config.js
-    └── package.json
-```
+Responses are JSON. Errors have the form `{"error": "message for the visitor"}`.
 
-As the backend grows, handlers, models and services are expected to move into `backend/internal/`.
+| Endpoint | Result |
+|----------|--------|
+| `GET /api/projects` | All projects |
+| `GET /api/projects/{id}` | One project, or 404 |
+| `POST /api/ai-demo` | An answer to a question about the portfolio |
 
----
+A project has `id`, `title`, `date`, `description`, `tags`, `results`, `limitations` and `url`.
 
-## 5. API specification
-
-Responses are JSON unless noted. Handlers currently accept any HTTP method; clients should use the methods below.
-
-### 5.1 `GET /api/projects`
-
-Returns `200 OK` with an array of projects:
+### `POST /api/ai-demo`
 
 ```json
-[
-  {
-    "id": "ai-chatbot",
-    "title": "AI Chatbot Demo",
-    "description": "A small GPT‑style chatbot using OpenAI",
-    "tags": ["go", "openai", "nextjs"],
-    "url": "https://github.com/yourname/ai-chatbot"
-  }
-]
+{ "prompt": "How much Kubernetes experience?" }
 ```
-
-This entry is sample data, and its URL is a placeholder.
-
-### 5.2 `POST /api/ai-demo`
-
-Request:
 
 ```json
-{ "prompt": "Hello" }
+{ "response": "Aleksander Mazurov has 5 years of experience with Kubernetes." }
 ```
 
-| Status | Body | When |
-|--------|------|------|
-| `200 OK` | `{"response": "AI response to: Hello"}` | The body is valid JSON |
-| `400 Bad Request` | `bad request` (plain text) | The body is missing or cannot be decoded |
-
-**Planned:** send the prompt to an AI provider with a key held only on the server.
-
----
-
-## 6. Development and deployment
-
-Instructions live next to the code they describe:
-
-- [Backend](../backend/README.md)
-- [Frontend](../frontend/README.md)
-- [Deployment](../deploy/README.md)
+| Status | When |
+|--------|------|
+| 400 | Invalid JSON, or a question that is not 1 to 500 characters |
+| 405 | Wrong method |
+| 429 | Visitor limit or daily limit reached |
+| 502 | The model did not answer |
+| 503 | The container is unavailable |
 
 ---
 
-## 7. Security and privacy
+## 5. Security and privacy
 
-None of these controls is implemented yet. All except the last should be in place before the AI endpoint calls a paid provider.
+| Area | Measure |
+|------|---------|
+| **Cost** | Per‑visitor and daily limits, short answers, one small container |
+| **Input** | 4 KB body limit and 500 character limit |
+| **Prompt injection** | The model has only public facts and no tools, so a successful attack yields text and nothing else |
+| **Container** | Non‑root user, no shell, no internet access |
+| **Browser** | Content Security Policy and other headers in `frontend/public/_headers` |
+| **Personal data** | The application does not store questions or IP addresses. The page tells visitors that Workers AI processes their questions |
 
-| Area | Requirement |
-|------|-------------|
-| **API keys** | Supply `OPENAI_API_KEY` through the environment or a secret store; never commit it or expose it to the frontend |
-| **CORS** | Allow only the production site origin, plus localhost in development |
-| **Rate limiting** | Limit requests per IP on `/api/ai-demo` |
-| **Input limits** | Cap request body and prompt size; reject unexpected methods |
-| **Container** | Run as a non‑root user and pin the Alpine version |
-
-The application does not store personal data. If prompts are later sent to a provider, the site should tell visitors.
-
----
-
-## 8. Known gaps
-
-- The frontend cannot be built: it has no pages, lockfile or Tailwind CSS dependency.
-- `next.config.js` uses `output: 'standalone'`, but static hosting on Cloudflare Pages needs `output: 'export'`.
-- `deploy.zsh` cannot complete until the frontend builds.
-- There are no automated tests or CI.
+The Content Security Policy allows inline scripts, because the Next.js static export needs them.
 
 ---
 
-## 9. Future enhancements
+## 6. Visual design
 
-| Idea | Priority | Notes |
-|------|----------|-------|
-| SEO and structured data (JSON‑LD) | High | Improves discoverability |
-| Project editing backed by a key‑value store (admin only) | Medium | Updates content without redeploying the backend |
-| Multiple languages | Low | Reaches recruiters who do not read English |
-| Résumé PDF generated from project data | Low | Keeps portfolio and résumé in sync |
+A single page in the manner of https://bazukin.dev: one line runs from the first screen to the contact section, with a marker at each part.
+
+| Element | Choice |
+|---------|--------|
+| Typeface | Familjen Grotesk, self‑hosted |
+| Ground | Deep blue `#1f2873` for the first and last screens, white between |
+| Accent | Apricot `#ffb26b` for the line, primary buttons and underlines |
+| Text | `#191c40`; secondary `#565b80` |
+| Motion | The line grows once on load; off when the visitor prefers reduced motion |
+
+The AI demo sits in the first screen, because it shows the work instead of describing it. Every project lists its limitations next to its results. Tokens are in `frontend/app/globals.css`.
 
 ---
 
-## 10. References
+## 7. Known gaps
 
-- [Next.js documentation](https://nextjs.org/docs)
-- [shadcn/ui](https://ui.shadcn.com/)
-- [Docker build best practices](https://docs.docker.com/build/building/best-practices/)
-- [Cloudflare Pages](https://developers.cloudflare.com/pages/)
+- No CI: checks run in the deployment script.
+- No automated browser tests.
+- Pages are marked `noindex`.
+- The CV is available only in Russian.
+
+## 8. Future enhancements
+
+| Idea | Priority |
+|------|----------|
+| Custom domain, search indexing and structured data | High |
+| CI with preview deployments | Medium |
+| Russian version of the page | Medium |
+| Privacy‑friendly visit statistics | Low |
+
+---
+
+## 9. References
+
+- [Next.js static exports](https://nextjs.org/docs/app/guides/static-exports)
 - [Cloudflare Containers](https://developers.cloudflare.com/containers/)
-- [OpenAI API reference](https://platform.openai.com/docs/api-reference)
+- [Workers AI](https://developers.cloudflare.com/workers-ai/)
+- [Cloudflare CLI](https://developers.cloudflare.com/cf/)
+- [shadcn/ui](https://ui.shadcn.com/)

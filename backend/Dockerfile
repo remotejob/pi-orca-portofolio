@@ -1,19 +1,11 @@
-# Build stage
-FROM golang:1.23-alpine AS builder
-WORKDIR /app
-
-# Cache go.mod (go.sum may be absent for minimal module)
+FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS build
+WORKDIR /src
 COPY go.mod ./
-RUN go mod download
+COPY cmd ./cmd
+COPY internal ./internal
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o /server ./cmd/server
 
-# Copy source code
-COPY . ./
-
-# Build binary (disable CGO)
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o /app/server ./cmd/server/main.go
-
-# Runtime stage
-FROM alpine:latest
-COPY --from=builder /app/server /server
+FROM --platform=linux/amd64 gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /server /server
 EXPOSE 8080
 ENTRYPOINT ["/server"]

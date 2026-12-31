@@ -31,14 +31,41 @@ A running log of what was done, why, and what comes next. Newest entries go firs
 - The deployment script stops at the frontend build, before pushing the backend image.
 - `next.config.js` uses `standalone` output, but Cloudflare Pages needs a static export.
 
+### Later the same day: site built and deployed
+
+**Done**
+
+- Built the page, the Worker and the AI demo, and restructured the Go API.
+- Replaced the sample data with five real projects, taken from the texts and fact sheets of the `orca-orchestration` repository.
+- Deployed to <https://portafolio-pi.alexitalialainen.workers.dev> with the `cf` CLI.
+
+**Verified on the live site**
+
+- The page, the API, an unknown address (404) and the AI demo, including a click-through in a mobile-sized browser.
+- First API request 5.5 s, including container start; later ones about 0.1 s.
+- No horizontal overflow from 320 to 1440 px. The project, contact and CV links answer.
+- In local tests the demo refused an off-topic request, did not invent an employer, and the visitor limit returned 429.
+
+**Decisions**
+
+- One Worker instead of Pages plus a separate API: one address, no CORS, one deployment.
+- Workers AI instead of OpenAI: no key to manage.
+- A limit of 150 model calls a day, so a public demo cannot run up a bill.
+- The look follows bazukin.dev, as the design document asked, with its own colours and typeface.
+- Pages stay `noindex` until the owner approves the texts.
+
+**Problems found**
+
+- The Workers AI binding fails in development unless it is marked as remote.
+- Vitest started container builds through the Cloudflare plugin, so it has its own configuration file.
+- `npm audit` reports a high severity issue in `ws`, used by the Cloudflare development tools. It is not part of the deployed site, and no compatible fix exists yet.
+- The Ensemble plugin for Orca could not be activated: the Orca runtime on this machine has no plugin service.
+
 ### Next
 
-- [ ] Add the first frontend pages, Tailwind CSS and a lockfile.
-- [ ] Switch the frontend to static export.
-- [ ] Replace the sample project data and placeholder link.
-- [ ] Add CORS, input limits and tests to the API.
-- [ ] Connect the AI demo to a provider, with rate limiting.
-- [ ] Complete a first deployment.
+- [ ] Review the texts, then allow search indexing.
+- [ ] Choose a domain.
+- [ ] Add CI and browser tests.
 - [ ] Set new roadmap dates.
 
 ---
