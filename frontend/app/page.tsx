@@ -2,6 +2,7 @@ import { ArrowUpRight, Download } from "lucide-react";
 import { AskPanel } from "@/components/ask-panel";
 import { Stop } from "@/components/stop";
 import { Button } from "@/components/ui/button";
+import portrait from "@/assets/portrait.webp";
 import { portfolio } from "@/lib/portfolio";
 
 const { profile, projects, jobs, skills } = portfolio;
@@ -34,7 +35,16 @@ export default function Home() {
             <div>
               <h1 className="station text-5xl font-bold tracking-tight sm:text-7xl">{profile.name}</h1>
               <p className="mt-4 text-2xl font-semibold text-accent sm:text-3xl">{profile.role}</p>
-              <p className="mt-8 max-w-[34ch] text-2xl leading-snug sm:text-[1.75rem]">{profile.lead}</p>
+              <div className="mt-8 flex flex-wrap items-center gap-6">
+                <img
+                  src={portrait.src}
+                  width={portrait.width}
+                  height={portrait.height}
+                  alt="Portrait in a navy shirt on a tree-lined city path"
+                  className="h-auto w-28 rounded-md sm:w-44"
+                />
+                <p className="max-w-[34ch] flex-1 basis-44 text-2xl leading-snug sm:text-[1.75rem]">{profile.lead}</p>
+              </div>
               <p className="mt-5 max-w-[60ch] text-lg text-panel-muted">{profile.summary}</p>
               <p className="mt-5 max-w-[60ch] text-lg font-semibold">{profile.availability}</p>
               <div className="mt-8 flex flex-wrap gap-3">
