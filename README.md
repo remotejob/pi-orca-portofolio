@@ -11,6 +11,8 @@ browser ── pages ─────> Workers static assets (Next.js export)
                           └── model.internal (Workers AI) ┘
 ```
 
+[![Architecture: clients, the Cloudflare Worker, the Go container, and the build and deployment steps](doc/architecture.png)](doc/architecture.png)
+
 What the site does:
 
 - **Agent:** visitors ask about the work. The agent chooses what to look up, shows each lookup, and cites it in the answer.
@@ -64,5 +66,6 @@ A Go test fails when their structure, IDs, links or numbers differ. Buttons, hea
 
 - [Product overview](doc/PRODUCT.md)
 - [Design](doc/DESIGN.md): architecture, API, security and visual design
+- Architecture diagram: [light](doc/architecture.png), [dark](doc/architecture-dark.png), or [HTML](doc/architecture.html) to download and open in a browser
 - [Backend](backend/README.md), [frontend](frontend/README.md), [deployment](deploy/README.md), [evals](evals/README.md)
 - [Changelog](CHANGELOG.md) and [work journal](WORK_JOURNAL.md)
