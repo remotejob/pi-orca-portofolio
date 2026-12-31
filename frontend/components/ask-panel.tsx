@@ -1,11 +1,12 @@
 "use client";
 
 import { ArrowRight, LoaderCircle } from "lucide-react";
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ask } from "@/lib/ask";
 import type { Dictionary } from "@/lib/i18n";
+import { unbroken } from "@/lib/unbroken";
 
 type State =
   | { status: "idle" }
@@ -16,6 +17,7 @@ type State =
 export function AskPanel({ text }: { text: Dictionary["ask"] }) {
   const [question, setQuestion] = useState("");
   const [state, setState] = useState<State>({ status: "idle" });
+  const field = useRef<HTMLTextAreaElement>(null);
   const loading = state.status === "loading";
 
   async function send(input: string) {
@@ -29,6 +31,13 @@ export function AskPanel({ text }: { text: Dictionary["ask"] }) {
         ? { status: "done", question: asked, answer: result.answer }
         : { status: "error", question: asked, message: result.error },
     );
+  }
+
+  function onExample(event: MouseEvent, example: string) {
+    // The examples disappear, so focus moves to the field. Not after a tap on a touch
+    // screen, where that would open the keyboard; detail is 0 for a key press.
+    if (event.detail === 0 || !matchMedia("(pointer: coarse)").matches) field.current?.focus();
+    void send(example);
   }
 
   function onSubmit(event: FormEvent) {
@@ -52,6 +61,7 @@ export function AskPanel({ text }: { text: Dictionary["ask"] }) {
 
       <form onSubmit={onSubmit} className="mt-5 grid gap-3">
         <Textarea
+          ref={field}
           id="question"
           name="question"
           value={question}
@@ -73,7 +83,7 @@ export function AskPanel({ text }: { text: Dictionary["ask"] }) {
         {state.status === "done" && (
           <div className="border-t-2 border-panel-raised pt-4">
             <p className="font-semibold text-accent">{state.question}</p>
-            <p className="mt-2 text-lg break-words whitespace-pre-line">{state.answer}</p>
+            <p className="mt-2 text-lg break-words whitespace-pre-line">{unbroken(state.answer)}</p>
           </div>
         )}
         {state.status === "error" && (
@@ -85,7 +95,7 @@ export function AskPanel({ text }: { text: Dictionary["ask"] }) {
         <ul className="flex flex-wrap gap-2" aria-label={text.examplesLabel}>
           {text.examples.map((example) => (
             <li key={example}>
-              <Button variant="quiet" size="sm" onClick={() => void send(example)}>
+              <Button variant="quiet" size="sm" onClick={(event) => onExample(event, example)}>
                 {example}
               </Button>
             </li>

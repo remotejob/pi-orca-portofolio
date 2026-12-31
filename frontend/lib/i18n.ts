@@ -57,8 +57,8 @@ const en = {
 export type Dictionary = typeof en;
 
 const ru: Dictionary = {
-  description: "Проекты, опыт и живое демо с AI.",
-  skipLink: "Перейти к содержанию",
+  description: "Проекты, опыт и интерактивное AI-демо.",
+  skipLink: "Перейти к основному содержимому",
   menuLabel: "Основное меню",
   languageLabel: "Язык",
   menu: { projects: "Проекты", experience: "Опыт", skills: "Навыки", contact: "Контакты" },
@@ -82,11 +82,11 @@ const ru: Dictionary = {
     examplesLabel: "Примеры вопросов",
     examples: [
       "Что показал тест RX 570?",
-      "Какой у вас опыт с Kubernetes?",
+      "Какой у вас опыт работы с Kubernetes?",
       "Какие слабые места у агента на Go?",
     ],
     privacy:
-      "Ответы могут быть неточными. Вопросы обрабатывает Cloudflare Workers AI, поэтому не указывайте личные данные.",
+      "Ответы могут содержать ошибки. Вопросы обрабатывает Cloudflare Workers AI, поэтому не указывайте личные данные.",
     errors: {
       invalid: "Вопрос должен содержать от 1 до 500 символов.",
       tooMany: "Слишком много вопросов. Подождите минуту и попробуйте снова.",
