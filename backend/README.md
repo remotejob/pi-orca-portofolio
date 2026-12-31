@@ -7,7 +7,7 @@ A JSON API in Go, using only the standard library.
 | `cmd/server` | Configuration, HTTP server, graceful shutdown |
 | `internal/httpapi` | Routes, validation and responses |
 | `internal/assistant` | Prompt and client for the AI demo |
-| `internal/portfolio` | Site content, embedded from `portfolio.json` |
+| `internal/portfolio` | Site content. The API embeds the English `portfolio.json`; `portfolio.ru.json` is for the Russian page, and a test keeps the two matched |
 
 ## Run
 

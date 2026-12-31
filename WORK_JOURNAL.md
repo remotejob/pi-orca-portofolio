@@ -61,6 +61,19 @@ A running log of what was done, why, and what comes next. Newest entries go firs
 - `npm audit` reports a high severity issue in `ws`, used by the Cloudflare development tools. It is not part of the deployed site, and no compatible fix exists yet.
 - The Ensemble plugin for Orca could not be activated: the Orca runtime on this machine has no plugin service.
 
+### Later the same day: Russian and English
+
+**Done**
+
+- Added a portrait to the first section (PR #3).
+- Made the site bilingual, with Russian as the default. Two Claude workers in Orca wrote the content and the frontend in parallel.
+
+**Decisions**
+
+- The Russian page uses «Алекс Мазуров» and the English page "Aleksander Mazurov".
+- No redirect by browser language.
+- The API stays in English; the page translates its errors.
+
 ### Next
 
 - [ ] Review the texts, then allow search indexing.

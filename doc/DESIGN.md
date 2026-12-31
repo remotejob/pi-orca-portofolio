@@ -1,6 +1,6 @@
 # Design Document – Portafolio‑PI
 
-*Version: 2.0*
+*Version: 2.1*
 *Created: 2024‑11‑01*
 *Last updated: 2026‑12‑31*
 *Author: Aleksander Mazurov*
@@ -11,7 +11,7 @@
 
 Portafolio‑PI is a one‑page portfolio with a live AI demo. It has three parts, deployed together as one Cloudflare Worker:
 
-1. **Frontend:** a static Next.js page.
+1. **Frontend:** a static Next.js page, in Russian at `/` and in English at `/en/`.
 2. **Worker:** serves the page, protects the API and manages the container.
 3. **Backend:** a Go API in a container.
 
@@ -33,7 +33,8 @@ browser ── pages ─────> Workers static assets
 | Static files bypass the Worker | The page stays up when the API does not |
 | The container has no internet access | It can reach only the model gateway in the Worker |
 | Workers AI instead of an external provider | No API key to store or leak |
-| One content file, `portfolio.json` | The page, the API and the model use the same facts |
+| Content in `portfolio.json` and its Russian twin `portfolio.ru.json` | The pages, the API and the model use the same facts; a test compares the two files |
+| A separate address for each language, no redirect | Every page can be linked and cached, and Russian stays the default |
 
 ### An AI demo request
 
@@ -57,7 +58,7 @@ browser ── pages ─────> Workers static assets
 
 ## 4. API
 
-Responses are JSON. Errors have the form `{"error": "message for the visitor"}`.
+Responses are JSON, and project texts are in English. Errors have the form `{"error": "message"}`. The page shows its own message for each status, in the visitor's language. The model answers in the language of the question.
 
 | Endpoint | Result |
 |----------|--------|
@@ -108,7 +109,7 @@ A single page in the manner of https://bazukin.dev: one line runs from the first
 
 | Element | Choice |
 |---------|--------|
-| Typeface | Familjen Grotesk, self‑hosted |
+| Typeface | Golos Text, self‑hosted; it covers Cyrillic and Latin |
 | Ground | Deep blue `#1f2873` for the first and last screens, white between |
 | Accent | Apricot `#ffb26b` for the line, primary buttons and underlines |
 | Text | `#191c40`; secondary `#565b80` |
@@ -131,7 +132,6 @@ The AI demo sits in the first screen, because it shows the work instead of descr
 |------|----------|
 | Custom domain, search indexing and structured data | High |
 | CI with preview deployments | Medium |
-| Russian version of the page | Medium |
 | Privacy‑friendly visit statistics | Low |
 
 ---

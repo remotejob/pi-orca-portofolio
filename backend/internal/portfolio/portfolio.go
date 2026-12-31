@@ -1,4 +1,5 @@
-// Package portfolio holds the site's content. The frontend build reads the same JSON file.
+// Package portfolio holds the site's content. The API embeds the
+// English file, portfolio.json; the frontend build reads it and portfolio.ru.json.
 package portfolio
 
 import (

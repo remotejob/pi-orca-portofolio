@@ -23,7 +23,8 @@ The script runs the type checks and tests, builds the site, Worker and image, va
 
 ```bash
 SITE=https://portafolio-pi.alexitalialainen.workers.dev
-curl -s -o /dev/null -w '%{http_code}\n' $SITE/        # 200
+curl -s -o /dev/null -w '%{http_code}\n' $SITE/        # 200, Russian
+curl -s -o /dev/null -w '%{http_code}\n' $SITE/en/     # 200, English
 curl -s $SITE/api/projects                               # JSON; slower while the container starts
 curl -s -X POST $SITE/api/ai-demo -d '{"prompt":"How much Go experience?"}'
 npx cf containers applications list

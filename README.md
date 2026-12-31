@@ -1,6 +1,6 @@
 # pi-orca-portofolio
 
-Source for **Portafolio‑PI**, the portfolio site of Aleksander Mazurov, AI and DevOps engineer. It is a static Next.js site and a Go API in a container, served together by one Cloudflare Worker.
+Source for **Portafolio‑PI**, the portfolio site of Aleksander Mazurov, AI and DevOps engineer. The site is in Russian at `/` and in English at `/en/`. It is a static Next.js site and a Go API in a container, served together by one Cloudflare Worker.
 
 **Live:** <https://portafolio-pi.alexitalialainen.workers.dev>
 
@@ -18,7 +18,7 @@ The home page includes a live demo: visitors ask about the work, and a language 
 | Path | Contents |
 |------|----------|
 | `frontend/` | Next.js site (App Router, Tailwind CSS, shadcn/ui) |
-| `backend/` | Go API, Dockerfile and the site's content, `internal/portfolio/portfolio.json` |
+| `backend/` | Go API, Dockerfile and the site's content, `internal/portfolio/portfolio.ru.json` and `portfolio.json` |
 | `worker/` | Worker: routing, rate limit, container lifecycle, model gateway |
 | `deploy/` | Deployment script |
 | `doc/` | Product and design documents |
@@ -47,7 +47,12 @@ npm test                       # Worker and Go tests
 
 ## Change the content
 
-Edit `backend/internal/portfolio/portfolio.json` and deploy. The site, the API and the AI demo all read this file.
+Edit both files in `backend/internal/portfolio/` and deploy:
+
+- `portfolio.ru.json`: the Russian page.
+- `portfolio.json`: the English page, the API and the AI demo.
+
+A Go test fails when their structure, IDs, links or numbers differ. Buttons, headings and messages are in `frontend/lib/i18n.ts`.
 
 ## Documentation
 
