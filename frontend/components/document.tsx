@@ -15,8 +15,8 @@ export function pageMetadata(locale: Locale): Metadata {
     title: `${name}, ${role}`,
     description: `${lead} ${dictionaries[locale].description}`,
     alternates: { languages: { ...languages, "x-default": languages.ru } },
-    // Change to true when the site should appear in search results.
-    robots: { index: false, follow: true },
+    // Set index to false to hide the site from search results.
+    robots: { index: true, follow: true },
   };
 }
 

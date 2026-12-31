@@ -2,7 +2,7 @@
 
 **Tagline:** A project‑oriented portfolio showcasing AI engineering, DevOps, and backend expertise for potential employers.
 
-> **Status (2026‑12‑31):** the first version is live at <https://portafolio-pi.alexitalialainen.workers.dev>. It is not yet indexed by search engines. See [DESIGN.md](DESIGN.md) for how it is built.
+> **Status (2026‑12‑31):** the first version is live at <https://portafolio-pi.alexitalialainen.workers.dev>. Search engines may index it. See [DESIGN.md](DESIGN.md) for how it is built.
 
 ---
 

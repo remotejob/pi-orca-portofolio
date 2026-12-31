@@ -123,14 +123,13 @@ The AI demo sits in the first screen, because it shows the work instead of descr
 
 - No CI: checks run in the deployment script.
 - No automated browser tests.
-- Pages are marked `noindex`.
 - The CV is available only in Russian.
 
 ## 8. Future enhancements
 
 | Idea | Priority |
 |------|----------|
-| Custom domain, search indexing and structured data | High |
+| Custom domain and structured data | High |
 | CI with preview deployments | Medium |
 | Privacy‑friendly visit statistics | Low |
 

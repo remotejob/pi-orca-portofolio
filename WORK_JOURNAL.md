@@ -76,7 +76,7 @@ A running log of what was done, why, and what comes next. Newest entries go firs
 
 ### Next
 
-- [ ] Review the texts, then allow search indexing.
+- [x] Allow search indexing, at the owner's request.
 - [ ] Choose a domain.
 - [ ] Add CI and browser tests.
 - [ ] Set new roadmap dates.
