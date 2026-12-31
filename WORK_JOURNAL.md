@@ -74,8 +74,31 @@ A running log of what was done, why, and what comes next. Newest entries go firs
 - No redirect by browser language.
 - The API stays in English; the page translates its errors.
 
+### Later the same day: an agent instead of a demo
+
+**Done**
+
+- Replaced the AI demo with an agent that shows and cites its lookups, and added a vacancy check, an MCP server and evals.
+
+**Verified**
+
+- Evals against the real model: 22 of 24 in the first complete run, 24 of 24 after the fix.
+- A conversation with a follow-up, a citation and a vacancy check in Chromium, in both languages. No horizontal overflow from 320 to 1280 px.
+
+**Decisions**
+
+- Two model calls per question. With one call that could both look up and answer, the model skipped the lookups and invented facts with false citations.
+- The backend checks the evidence in a vacancy report. Without that, the model matched "English C1" to the C language.
+- The daily limit stays at 150 model calls, which is now about 75 questions.
+
+**Problems found**
+
+- The model ignores tools in a streamed request, so the planning call is not streamed.
+- Asked in Russian which project suits MLOps, the agent avoided a recommendation. The prompt was not changed, because the daily limit left no room for another complete eval run.
+
 ### Next
 
+- [ ] Let the agent recommend a project when asked, then run the evals again.
 - [x] Allow search indexing, at the owner's request.
 - [ ] Choose a domain.
 - [ ] Add CI and browser tests.

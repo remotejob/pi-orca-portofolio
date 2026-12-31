@@ -7,6 +7,7 @@ declare namespace Cloudflare {
     ASSETS: Fetcher;
     AI: Ai;
     ASK_LIMIT: RateLimit;
+    MCP_LIMIT: RateLimit;
   }
 }
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type

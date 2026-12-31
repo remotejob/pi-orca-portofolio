@@ -15,11 +15,12 @@ export default defineConfig({
     entrypoint,
     compatibilityDate: "2026-12-28",
     // Static files never run the Worker, so the site stays up without the API.
-    assets: { runWorkerFirst: ["/api", "/api/*"], notFoundHandling: "404-page" },
+    assets: { runWorkerFirst: ["/api", "/api/*", "/mcp"], notFoundHandling: "404-page" },
     env: {
       ASSETS: bindings.assets(),
       AI: bindings.ai({ dev: { remote: true } }),
       ASK_LIMIT: bindings.rateLimit({ namespace: "7301", simple: { limit: 5, period: 60 } }),
+      MCP_LIMIT: bindings.rateLimit({ namespace: "7302", simple: { limit: 60, period: 60 } }),
     },
     exports: {
       ApiContainer: exports.durableObject({ storage: "sqlite", container: api }),

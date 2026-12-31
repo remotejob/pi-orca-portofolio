@@ -1,13 +1,17 @@
 # Portafolio‑PI Backend
 
-A JSON API in Go, using only the standard library.
+The API, the agent and the MCP server, in Go. The only direct dependency is the official MCP SDK.
 
 | Package | Role |
 |---------|------|
 | `cmd/server` | Configuration, HTTP server, graceful shutdown |
 | `internal/httpapi` | Routes, validation and responses |
-| `internal/assistant` | Prompt and client for the AI demo |
-| `internal/portfolio` | Site content. `/api/projects` uses the English `portfolio.json`. The AI demo uses `portfolio.ru.json` when the question has Cyrillic letters. A test keeps the two files matched |
+| `internal/agent` | The agent: plans lookups, runs them, writes the answer |
+| `internal/match` | Compares a vacancy with the portfolio and checks the model's evidence |
+| `internal/toolbox` | The lookups shared by the agent and the MCP server |
+| `internal/mcpserver` | MCP server with five read-only tools |
+| `internal/llm` | Client for the model gateway, with streaming |
+| `internal/portfolio` | Site content. `/api/projects` uses the English `portfolio.json`. The agent uses `portfolio.ru.json` when the question has Cyrillic letters. A test keeps the two files matched |
 
 ## Run
 
@@ -17,7 +21,7 @@ go run ./cmd/server
 curl http://localhost:8080/api/projects
 ```
 
-Run this way, the AI demo answers 503 because it has no model gateway. Use `npm run dev` in the repository root to run the whole system.
+Run this way, the agent and the vacancy check do not work, because there is no model gateway. Use `npm run dev` in the repository root to run the whole system.
 
 ## Configuration
 

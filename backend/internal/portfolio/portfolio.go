@@ -3,10 +3,11 @@
 package portfolio
 
 import (
-	"bytes"
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"strings"
+	"unicode"
 )
 
 //go:embed portfolio.json
@@ -14,6 +15,37 @@ var english []byte
 
 //go:embed portfolio.ru.json
 var russian []byte
+
+type Lang string
+
+const (
+	English Lang = "en"
+	Russian Lang = "ru"
+)
+
+// LangOf returns the language whose texts suit a question. Any Cyrillic letter selects Russian.
+func LangOf(text string) Lang {
+	if strings.ContainsFunc(text, func(r rune) bool { return unicode.Is(unicode.Cyrillic, r) }) {
+		return Russian
+	}
+	return English
+}
+
+type Link struct {
+	Label string `json:"label"`
+	Text  string `json:"text"`
+	URL   string `json:"url"`
+}
+
+type Profile struct {
+	Name         string `json:"name"`
+	Role         string `json:"role"`
+	Lead         string `json:"lead"`
+	Summary      string `json:"summary"`
+	Availability string `json:"availability"`
+	Languages    string `json:"languages"`
+	Links        []Link `json:"links"`
+}
 
 type Project struct {
 	ID          string   `json:"id"`
@@ -26,30 +58,42 @@ type Project struct {
 	URL         string   `json:"url"`
 }
 
-// Projects returns the published projects in display order, in English.
-func Projects() ([]Project, error) {
-	var data struct {
-		Projects []Project `json:"projects"`
-	}
-	if err := json.Unmarshal(english, &data); err != nil {
-		return nil, fmt.Errorf("parse portfolio.json: %w", err)
-	}
-	return data.Projects, nil
+type Job struct {
+	Years string `json:"years"`
+	Role  string `json:"role"`
+	Place string `json:"place,omitempty"`
+	Work  string `json:"work,omitempty"`
 }
 
-// Facts returns the whole content in each language as compact JSON, for use as model context.
-func Facts() (en, ru string, err error) {
-	if en, err = compact(english); err != nil {
-		return "", "", fmt.Errorf("parse portfolio.json: %w", err)
-	}
-	if ru, err = compact(russian); err != nil {
-		return "", "", fmt.Errorf("parse portfolio.ru.json: %w", err)
-	}
-	return en, ru, nil
+type Skill struct {
+	Name  string `json:"name"`
+	Years int    `json:"years"`
 }
 
-func compact(raw []byte) (string, error) {
-	var out bytes.Buffer
-	err := json.Compact(&out, raw)
-	return out.String(), err
+type SkillGroup struct {
+	Group string  `json:"group"`
+	Items []Skill `json:"items"`
+}
+
+// Content is everything the site says, in one language.
+type Content struct {
+	Profile  Profile      `json:"profile"`
+	Projects []Project    `json:"projects"`
+	Jobs     []Job        `json:"jobs"`
+	Skills   []SkillGroup `json:"skills"`
+}
+
+// Site holds the content in both languages.
+type Site map[Lang]Content
+
+func Load() (Site, error) {
+	site := Site{}
+	for lang, raw := range map[Lang][]byte{English: english, Russian: russian} {
+		var c Content
+		if err := json.Unmarshal(raw, &c); err != nil {
+			return nil, fmt.Errorf("parse %s content: %w", lang, err)
+		}
+		site[lang] = c
+	}
+	return site, nil
 }

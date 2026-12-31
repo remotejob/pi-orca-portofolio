@@ -10,9 +10,13 @@ First public deployment: 2026-12-31, <https://portafolio-pi.alexitalialainen.wor
 
 ### Added
 
+- Agent that plans lookups, shows them, streams its answer and cites its sources. It understands follow-up questions.
+- Vacancy check: paste a job description and get each requirement with evidence, or as a gap.
+- MCP server at `/mcp` with five read-only tools.
+- Evals: 24 questions with fixed rules, a script to run them, and the result on the page.
+- `llms.txt` and structured data about the person.
 - One-page site with a portrait, projects, experience, skills and contact links.
-- AI demo that answers questions about the work with Workers AI, with a limit per visitor and a daily limit.
-- Go API with `/api/projects`, `/api/projects/{id}` and `/api/ai-demo`.
+- Go API with `/api/projects`, `/api/projects/{id}`, `/api/agent` and `/api/match`.
 - Cloudflare Worker that serves the site and runs the API container.
 - Tests for the API and the Worker.
 - `deploy/deploy.zsh`, which checks, builds and deploys everything with the `cf` CLI.
@@ -32,10 +36,11 @@ First public deployment: 2026-12-31, <https://portafolio-pi.alexitalialainen.wor
 
 ### Fixed
 
-- The AI demo answers Russian questions from the Russian texts, so project titles match the page.
+- The model answers Russian questions from the Russian texts, so project titles match the page.
 - An AI answer with a link no longer makes the page scroll sideways on phones.
 
 ### Removed
 
+- `/api/ai-demo`, replaced by `/api/agent`.
 - Placeholder project data and the stubbed AI answer.
 - Obsolete GitHub Actions and Vercel configuration from the design document.

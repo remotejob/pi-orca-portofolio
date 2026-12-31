@@ -6,9 +6,12 @@ One static page in two languages, Russian at `/` and English at `/en/`, built wi
 |------|----------|
 | `app/(ru)/`, `app/en/` | Layout and page for each language |
 | `app/` | 404 page in both languages and design tokens (`globals.css`) |
-| `components/` | `HomePage`, `Document` (outer HTML and metadata), `AskPanel` (AI demo) and `Stop` (page section) |
+| `components/` | `HomePage`, `Document` (outer HTML and metadata), `AgentPanel`, `MatchPanel` (vacancy check) and `Stop` (page section) |
 | `components/ui/` | Button and textarea |
 | `lib/i18n.ts` | Interface text in both languages; a missing translation is a type error |
+| `lib/events.ts` | Reads the event streams of the API and chooses error messages |
+| `lib/evals.ts` | Reads `evals/results.json` at build time |
+| `app/llms.txt/` | Summary of the site for AI assistants |
 | `lib/portfolio.ts` | Reads both content files in `backend/internal/portfolio/` at build time |
 | `public/_headers` | Security and cache headers applied by Cloudflare |
 
@@ -20,7 +23,7 @@ One static page in two languages, Russian at `/` and English at `/en/`, built wi
 | `npm run build` | Static export to `out/` |
 | `npm run typecheck` | Type check |
 
-To work on the AI demo, run `npm run dev` in the repository root instead: it serves the page and the API on one address.
+To work on the agent or the vacancy check, run `npm run dev` in the repository root instead: it serves the page and the API on one address.
 
 The 404 page uses the experimental Next.js option `globalNotFound`, because each language has its own root layout. Check it when you upgrade Next.js.
 

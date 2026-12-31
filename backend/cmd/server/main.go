@@ -11,9 +11,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/remotejob/pi-orca-portofolio/backend/internal/assistant"
+	"github.com/remotejob/pi-orca-portofolio/backend/internal/agent"
 	"github.com/remotejob/pi-orca-portofolio/backend/internal/httpapi"
+	"github.com/remotejob/pi-orca-portofolio/backend/internal/llm"
+	"github.com/remotejob/pi-orca-portofolio/backend/internal/match"
+	"github.com/remotejob/pi-orca-portofolio/backend/internal/mcpserver"
 	"github.com/remotejob/pi-orca-portofolio/backend/internal/portfolio"
+	"github.com/remotejob/pi-orca-portofolio/backend/internal/toolbox"
 )
 
 func main() {
@@ -24,17 +28,17 @@ func main() {
 }
 
 func run() error {
-	projects, err := portfolio.Projects()
+	site, err := portfolio.Load()
 	if err != nil {
 		return err
 	}
-	english, russian, err := portfolio.Facts()
-	if err != nil {
-		return err
-	}
-	var asker httpapi.Asker
+	tools := toolbox.New(site)
+	config := httpapi.Config{Projects: site[portfolio.English].Projects, MCP: mcpserver.New(tools)}
 	if url := os.Getenv("AI_GATEWAY_URL"); url != "" {
-		asker = assistant.New(url, english, russian, &http.Client{Timeout: 30 * time.Second})
+		// Each request sets its own deadline.
+		model := llm.New(url, &http.Client{})
+		config.Agent = agent.New(model, tools)
+		config.Matcher = match.New(model, tools)
 	}
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -42,10 +46,10 @@ func run() error {
 	}
 	server := &http.Server{
 		Addr:              ":" + port,
-		Handler:           httpapi.New(projects, asker),
+		Handler:           httpapi.New(config),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      40 * time.Second,
+		WriteTimeout:      75 * time.Second,
 		IdleTimeout:       2 * time.Minute,
 	}
 
@@ -53,7 +57,7 @@ func run() error {
 	defer stop()
 	failed := make(chan error, 1)
 	go func() { failed <- server.ListenAndServe() }()
-	slog.Info("listening", "port", port, "aiDemo", asker != nil)
+	slog.Info("listening", "port", port, "model", config.Agent != nil)
 
 	select {
 	case err := <-failed:
