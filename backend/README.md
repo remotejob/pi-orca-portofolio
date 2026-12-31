@@ -7,7 +7,7 @@ A JSON API in Go, using only the standard library.
 | `cmd/server` | Configuration, HTTP server, graceful shutdown |
 | `internal/httpapi` | Routes, validation and responses |
 | `internal/assistant` | Prompt and client for the AI demo |
-| `internal/portfolio` | Site content. The API embeds the English `portfolio.json`; `portfolio.ru.json` is for the Russian page, and a test keeps the two matched |
+| `internal/portfolio` | Site content. `/api/projects` uses the English `portfolio.json`. The AI demo uses `portfolio.ru.json` when the question has Cyrillic letters. A test keeps the two files matched |
 
 ## Run
 

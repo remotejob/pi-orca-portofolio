@@ -58,7 +58,7 @@ browser ── pages ─────> Workers static assets
 
 ## 4. API
 
-Responses are JSON, and project texts are in English. Errors have the form `{"error": "message"}`. The page shows its own message for each status, in the visitor's language. The model answers in the language of the question.
+Responses are JSON, and project texts are in English. Errors have the form `{"error": "message"}`. The page shows its own message for each status, in the visitor's language. The model answers in the language of the question; a question with Cyrillic letters gets the Russian facts, any other the English ones.
 
 | Endpoint | Result |
 |----------|--------|

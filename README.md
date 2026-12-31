@@ -49,8 +49,8 @@ npm test                       # Worker and Go tests
 
 Edit both files in `backend/internal/portfolio/` and deploy:
 
-- `portfolio.ru.json`: the Russian page.
-- `portfolio.json`: the English page, the API and the AI demo.
+- `portfolio.ru.json`: the Russian page, and the AI demo for questions in Russian.
+- `portfolio.json`: the English page, the API, and the AI demo for all other questions.
 
 A Go test fails when their structure, IDs, links or numbers differ. Buttons, headings and messages are in `frontend/lib/i18n.ts`.
 
