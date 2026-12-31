@@ -30,6 +30,10 @@ First public deployment: 2026-12-31, <https://portafolio-pi.alexitalialainen.wor
 - The backend image runs as a non-root user on a distroless base.
 - API errors are JSON.
 
+### Fixed
+
+- An AI answer with a link no longer makes the page scroll sideways on phones.
+
 ### Removed
 
 - Placeholder project data and the stubbed AI answer.

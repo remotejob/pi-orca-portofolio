@@ -53,7 +53,7 @@ export function AskPanel({ text }: { text: Dictionary["ask"] }) {
   }
 
   return (
-    <div className="rounded-xl bg-panel p-5 text-panel-foreground sm:p-7">
+    <div className="min-w-0 rounded-xl bg-panel p-5 text-panel-foreground sm:p-7">
       <h2 className="text-2xl font-bold">
         <label htmlFor="question">{text.title}</label>
       </h2>
