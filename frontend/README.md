@@ -26,4 +26,4 @@ The 404 page uses the experimental Next.js option `globalNotFound`, because each
 
 ## Search engines
 
-Pages are marked `noindex`. To allow indexing, set `robots.index` to `true` in `components/document.tsx`.
+Both language pages may be indexed; the 404 page is not. To hide the site, set `robots.index` to `false` in `components/document.tsx`.

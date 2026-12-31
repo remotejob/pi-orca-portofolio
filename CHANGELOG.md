@@ -22,6 +22,7 @@ First public deployment: 2026-12-31, <https://portafolio-pi.alexitalialainen.wor
 
 ### Changed
 
+- Search engines may now index both language pages.
 - The English page moved from `/` to `/en/`.
 - The typeface is Golos Text, because Familjen Grotesk has no Cyrillic.
 - Hosting is one Worker with static assets and a container, instead of Cloudflare Pages plus a separate API.
