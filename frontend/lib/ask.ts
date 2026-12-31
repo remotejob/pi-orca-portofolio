@@ -1,5 +1,9 @@
-/** Sends one question to the API. Always resolves; failures carry a message for the visitor. */
-export async function ask(prompt: string): Promise<{ answer: string } | { error: string }> {
+import type { Dictionary } from "@/lib/i18n";
+
+type Errors = Dictionary["ask"]["errors"];
+
+/** Sends one question to the API. Always resolves; failures carry a message in the visitor's language. */
+export async function ask(prompt: string, errors: Errors): Promise<{ answer: string } | { error: string }> {
   try {
     const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/ai-demo`, {
       method: "POST",
@@ -7,10 +11,25 @@ export async function ask(prompt: string): Promise<{ answer: string } | { error:
       body: JSON.stringify({ prompt }),
       signal: AbortSignal.timeout(60_000),
     });
-    const body: { response?: string; error?: string } = await response.json();
-    if (response.ok && body.response) return { answer: body.response };
-    return { error: body.error ?? "The demo did not answer. Try again in a moment." };
+    if (!response.ok) return { error: failure(response, errors) };
+    const body: { response?: string } = await response.json();
+    return body.response ? { answer: body.response } : { error: errors.noAnswer };
   } catch {
-    return { error: "Could not reach the demo. Check your connection and try again." };
+    return { error: errors.network };
+  }
+}
+
+/** The API explains failures in English only, so the page chooses its own message by status. */
+function failure(response: Response, errors: Errors): string {
+  switch (response.status) {
+    case 400:
+      return errors.invalid;
+    case 429:
+      // The Worker's limit per minute sends Retry-After; the API's daily limit does not.
+      return response.headers.has("retry-after") ? errors.tooMany : errors.dailyLimit;
+    case 503:
+      return errors.unavailable;
+    default:
+      return errors.noAnswer;
   }
 }

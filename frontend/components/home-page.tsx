@@ -3,28 +3,47 @@ import { AskPanel } from "@/components/ask-panel";
 import { Stop } from "@/components/stop";
 import { Button } from "@/components/ui/button";
 import portrait from "@/assets/portrait.webp";
-import { portfolio } from "@/lib/portfolio";
+import { dictionaries, LANGUAGES, type Locale } from "@/lib/i18n";
+import { portfolios } from "@/lib/portfolio";
 
-const { profile, projects, jobs, skills } = portfolio;
-const contact = profile.links.find((link) => link.label === "Contact form")!;
-const cv = profile.links.find((link) => link.label === "CV")!;
+const SECTIONS = ["projects", "experience", "skills", "contact"] as const;
 
-export default function Home() {
+export function HomePage({ locale }: { locale: Locale }) {
+  const { profile, projects, jobs, skills } = portfolios[locale];
+  const t = dictionaries[locale];
+  // Labels are translated, so these two are known by their place: always first in the file.
+  const [contact, cv] = profile.links;
+
   return (
     <>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:m-3 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
       >
-        Skip to content
+        {t.skipLink}
       </a>
 
       <div className="bg-deep text-white">
-        <header className="track">
-          <nav aria-label="Main" className="flex flex-wrap gap-x-7 gap-y-1 pt-5 text-lg sm:justify-end">
-            {["Projects", "Experience", "Skills", "Contact"].map((item) => (
-              <a key={item} href={`#${item.toLowerCase()}`} className="py-2 hover:underline">
-                {item}
+        <header className="track flex flex-wrap gap-x-10 gap-y-1 pt-5 sm:justify-end sm:text-lg">
+          <nav aria-label={t.menuLabel} className="flex flex-wrap gap-x-3 gap-y-1 sm:gap-x-7">
+            {SECTIONS.map((id) => (
+              <a key={id} href={`#${id}`} className="py-2 hover:underline">
+                {t.menu[id]}
+              </a>
+            ))}
+          </nav>
+          <nav aria-label={t.languageLabel} className="flex gap-x-5">
+            {LANGUAGES.map((language) => (
+              <a
+                key={language.locale}
+                href={language.path}
+                lang={language.locale}
+                hrefLang={language.locale}
+                aria-current={language.locale === locale ? "page" : undefined}
+                className="py-2 hover:underline aria-[current=page]:font-semibold aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:decoration-3"
+              >
+                {language.short}
+                <span className="sr-only"> {language.name}</span>
               </a>
             ))}
           </nav>
@@ -33,14 +52,14 @@ export default function Home() {
           <div aria-hidden className="line line-start" />
           <main id="main" className="grid gap-12 pt-12 pb-16 sm:pt-20 sm:pb-24 lg:grid-cols-[1fr_26rem] lg:gap-16">
             <div>
-              <h1 className="station text-5xl font-bold tracking-tight sm:text-7xl">{profile.name}</h1>
+              <h1 className="station text-[clamp(2.5rem,12.5vw,3rem)] font-bold tracking-tight sm:text-7xl">{profile.name}</h1>
               <p className="mt-4 text-2xl font-semibold text-accent sm:text-3xl">{profile.role}</p>
               <div className="mt-8 flex flex-wrap items-center gap-6">
                 <img
                   src={portrait.src}
                   width={portrait.width}
                   height={portrait.height}
-                  alt="Portrait in a navy shirt on a tree-lined city path"
+                  alt={t.portraitAlt}
                   className="h-auto w-28 rounded-md sm:w-44"
                 />
                 <p className="max-w-[34ch] flex-1 basis-44 text-2xl leading-snug sm:text-[1.75rem]">{profile.lead}</p>
@@ -50,22 +69,22 @@ export default function Home() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button asChild>
                   <a href={contact.url}>
-                    Get in touch <ArrowUpRight aria-hidden />
+                    {t.getInTouch} <ArrowUpRight aria-hidden />
                   </a>
                 </Button>
                 <Button asChild variant="outline">
                   <a href={cv.url}>
-                    CV ({cv.text}) <Download aria-hidden />
+                    {t.cv} ({cv.text}) <Download aria-hidden />
                   </a>
                 </Button>
               </div>
             </div>
-            <AskPanel />
+            <AskPanel text={t.ask} />
           </main>
         </div>
       </div>
 
-      <Stop id="projects" title="Projects">
+      <Stop id="projects" title={t.menu.projects}>
         <ul className="divide-y-2 divide-border border-y-2 border-border">
           {projects.map((project) => (
             <li key={project.id} className="grid gap-x-10 gap-y-5 py-8 lg:grid-cols-[19rem_1fr]">
@@ -87,8 +106,8 @@ export default function Home() {
               <div className="max-w-[70ch]">
                 <p className="text-lg">{project.description}</p>
                 <div className="mt-5 grid gap-x-10 gap-y-5 sm:grid-cols-2">
-                  <Points title="Results" items={project.results} />
-                  <Points title="Limitations" items={project.limitations} />
+                  <Points title={t.results} items={project.results} />
+                  <Points title={t.limitations} items={project.limitations} />
                 </div>
               </div>
             </li>
@@ -96,7 +115,7 @@ export default function Home() {
         </ul>
       </Stop>
 
-      <Stop id="experience" title="Experience">
+      <Stop id="experience" title={t.menu.experience}>
         <ol className="grid gap-7">
           {jobs.map((job) => (
             <li key={job.years} className="grid gap-x-10 gap-y-1 sm:grid-cols-[12rem_1fr]">
@@ -111,7 +130,7 @@ export default function Home() {
         </ol>
       </Stop>
 
-      <Stop id="skills" title="Skills, in years">
+      <Stop id="skills" title={t.skillsTitle}>
         <div className="columns-1 gap-x-14 sm:columns-2 lg:columns-3">
           {skills.map((group) => (
             <div key={group.group} className="mb-10 break-inside-avoid">
@@ -128,12 +147,12 @@ export default function Home() {
           ))}
         </div>
         <p className="mt-10 text-lg">
-          <span className="font-semibold">Languages:</span> {profile.languages}
+          <span className="font-semibold">{t.languages}</span> {profile.languages}
         </p>
       </Stop>
 
-      <Stop id="contact" title="Contact" className="bg-deep text-white" last>
-        <p className="max-w-[45ch] text-2xl leading-snug">{profile.availability} Write in Russian or English.</p>
+      <Stop id="contact" title={t.menu.contact} className="bg-deep text-white" last>
+        <p className="max-w-[45ch] text-2xl leading-snug">{profile.availability} {t.writeIn}</p>
         <ul className="mt-8 grid gap-x-10 gap-y-4 text-lg sm:grid-cols-2 lg:grid-cols-3">
           {profile.links.map((link) => (
             <li key={link.url}>
@@ -145,9 +164,9 @@ export default function Home() {
           ))}
         </ul>
         <p className="mt-14 max-w-[65ch] text-panel-muted">
-          This site is a Next.js page, a Cloudflare Worker and a Go API in a container.{" "}
+          {t.about}{" "}
           <a href="https://github.com/remotejob/pi-orca-portofolio" className="text-white underline">
-            Read the source
+            {t.source}
           </a>
           .
         </p>
