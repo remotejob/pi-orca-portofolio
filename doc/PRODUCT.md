@@ -39,7 +39,7 @@
 |---------|-------------|------------|--------|
 | Simple, protocol‑type navigation | Minimalist page flow focusing on project highlights | Recruiters find the most relevant info fast | Live |
 | Frontend built with modern web stack | Next.js (app router) + TypeScript + shadcn/ui (Tailwind), responsive design | Demonstrates up‑to‑date front‑end skills | Live |
-| Two languages | Russian by default at `/`, English at `/en/`, with a visible switch | Recruiters read the site in their own language | Built, not yet deployed |
+| Two languages | Russian by default at `/`, English at `/en/`, with a visible switch | Recruiters read the site in their own language | Live |
 | Go backend API | RESTful endpoints serving project data, AI demo snippets | Shows backend and Go proficiency | Live |
 | Cloudflare deployment | Static site and API container behind one Cloudflare Worker | Validates cloud‑native and DevOps expertise | Live, deployed manually |
 | Project showcase sections | AI engineering demos, DevOps pipelines, code samples | Provides concrete evidence of capability | Live: five projects with results and limitations |
