@@ -13,12 +13,12 @@ A running log of what was done, why, and what comes next. Newest entries go firs
 - Connected and documented the custom domain <https://bazukin.dev>.
 - Recreated the 1-page Russian CV PDF at `frontend/public/bazukin_cv_ru.pdf` matching the original layout with the updated name and linked it from both portfolio files.
 - Added bilingual contact pages (`/contact`, `/en/contact`) showing `bazyk932@gmail.com` and backed by `POST /api/contact` in the Worker using Cloudflare Email Service (`CONTACT_EMAIL` binding), with rate limiting, same-origin check, validation, honeypot field, and unit tests.
-- Deployed and verified live on <https://bazukin.dev> (Worker version `359dfcec-6a93-406a-9b65-3a16009ec107`).
+- Updated the contact URL printed inside `frontend/public/bazukin_cv_ru.pdf` from `mazurov.net/contact` to `bazukin.dev/contact` (keeping the original work history and skill years after briefly testing a younger timeline).
+- Deployed and verified live on <https://bazukin.dev> (Worker version `23aa61ff-a6c1-417d-8372-d8d749282501`).
 
 ### Next
 
 - [ ] Let the agent recommend a project when asked, then run the evals again.
-- [ ] Update the contact URL printed inside `frontend/public/bazukin_cv_ru.pdf` from `mazurov.net/contact` to `bazukin.dev/contact`.
 - [ ] Add CI and browser tests.
 - [ ] Set new roadmap dates.
 

@@ -41,6 +41,7 @@ First public deployment: 2026-12-31, <https://portafolio-pi.alexitalialainen.wor
 
 ### Fixed
 
+- Updated the contact URL printed inside `frontend/public/bazukin_cv_ru.pdf` from `mazurov.net/contact` to `bazukin.dev/contact`.
 - The model answers Russian questions from the Russian texts, so project titles match the page.
 - An AI answer with a link no longer makes the page scroll sideways on phones.
 
