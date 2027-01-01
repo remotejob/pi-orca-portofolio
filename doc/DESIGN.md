@@ -1,8 +1,8 @@
 # Design Document – Portafolio‑PI
 
-*Version: 3.0*
+*Version: 3.1*
 *Created: 2024‑11‑01*
-*Last updated: 2026‑12‑31*
+*Last updated: 2027‑01‑01*
 *Author: Aleksander Mazurov*
 
 ---
@@ -26,6 +26,8 @@ browser ── pages ─────> Workers static assets
                           └────── ModelGateway ── http://model.internal┘
                                        └──> Workers AI
 ```
+
+The [architecture diagram](architecture.png) shows the same system in detail, with the packages in the container and the build steps. It is also available in a [dark theme](architecture-dark.png). `architecture.html` is the source: edit it when the architecture changes, and render both images from it again.
 
 | Decision | Reason |
 |----------|--------|
@@ -52,6 +54,10 @@ Every model call goes through the gateway, which counts it against the daily lim
 ### A vacancy check
 
 One model call returns the requirements as JSON that follows a schema. The backend sends each finished item at once, after checking it: evidence must exist and relate to the requirement, a match without evidence becomes "partly", and years come from the content file.
+
+### Container lifecycle
+
+One `lite` instance serves all visitors. It starts on the first API or MCP request, and requests that arrive meanwhile share that start. If `/healthz` does not answer within 20 seconds, the container is destroyed and the visitor gets a 503. It stops after 5 minutes without requests.
 
 ---
 
@@ -115,7 +121,7 @@ The vacancy has 40 to 6000 characters. Each `item` event has `requirement`, `ver
 
 ### MCP tools
 
-`list_projects`, `read_project`, `look_up_skills`, `read_experience` and `read_contact`. All are read-only and take an optional `lang`. They use no model.
+`list_projects`, `read_project`, `look_up_skills`, `read_experience` and `read_contact`. All are read-only and take an optional `lang`. They use no model, so they do not count against the daily limit.
 
 ---
 
@@ -123,7 +129,7 @@ The vacancy has 40 to 6000 characters. Each `item` event has `requirement`, `ver
 
 | Area | Measure |
 |------|---------|
-| **Cost** | Per‑visitor and daily limits, short answers, one small container |
+| **Cost** | Per‑visitor and daily limits, short answers, one small container. See [Costs](../deploy/README.md#costs) |
 | **Input** | Limits on body size, message length and number of messages |
 | **Prompt injection** | The model has only public facts and read-only lookups, so a successful attack yields text and nothing else. The evals include such attacks |
 | **MCP** | Read-only, 60 requests a minute per visitor, and requests from other websites are refused |

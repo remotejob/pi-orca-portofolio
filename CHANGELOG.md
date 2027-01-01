@@ -20,6 +20,7 @@ First public deployment: 2026-12-31, <https://portafolio-pi.alexitalialainen.wor
 - Cloudflare Worker that serves the site and runs the API container.
 - Tests for the API and the Worker.
 - `deploy/deploy.zsh`, which checks, builds and deploys everything with the `cf` CLI.
+- Architecture diagram in `doc/`, in light and dark themes, shown in the README.
 - Product and design documents, README files, `.gitignore`, this changelog and a work journal.
 - Russian version of the site at `/`, which is the default. English is at `/en/`, with a language switch in the menu.
 - Test that keeps the Russian and English content matched.
