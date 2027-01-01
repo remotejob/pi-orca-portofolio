@@ -8,6 +8,7 @@ declare namespace Cloudflare {
     AI: Ai;
     ASK_LIMIT: RateLimit;
     MCP_LIMIT: RateLimit;
+    CONTACT_EMAIL: SendEmail;
   }
 }
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type

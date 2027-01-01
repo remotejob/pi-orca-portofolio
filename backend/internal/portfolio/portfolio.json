@@ -1,6 +1,6 @@
 {
   "profile": {
-    "name": "Aleksander Mazurov",
+    "name": "Aleksey Bazukin",
     "role": "AI and DevOps engineer",
     "lead": "I build AI agents and the infrastructure they run on.",
     "summary": "Ten years of backend and infrastructure work: services in Go, Linux, Docker, Kubernetes and the major cloud platforms. For the last four years I have worked in AI: LLM integration, AI agents, fine-tuning and MLOps.",
@@ -9,13 +9,13 @@
     "links": [
       {
         "label": "Contact form",
-        "text": "mazurov.net/contact",
-        "url": "https://mazurov.net/contact"
+        "text": "bazukin.dev/contact",
+        "url": "https://bazukin.dev/contact"
       },
       {
         "label": "CV",
         "text": "PDF, in Russian",
-        "url": "https://mazurov.net/mazurov_cv_ru.pdf"
+        "url": "https://bazukin.dev/bazukin_cv_ru.pdf"
       },
       {
         "label": "GitLab",

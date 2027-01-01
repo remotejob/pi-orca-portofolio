@@ -3,7 +3,7 @@
 *Version: 3.1*
 *Created: 2024‑11‑01*
 *Last updated: 2027‑01‑01*
-*Author: Aleksander Mazurov*
+*Author: Aleksey Bazukin*
 
 ---
 
@@ -66,7 +66,7 @@ One `lite` instance serves all visitors. It starts on the first API or MCP reque
 | Component | Technology |
 |-----------|------------|
 | Frontend | Next.js 16 static export, React 19, TypeScript, Tailwind CSS 4, shadcn/ui |
-| Worker | TypeScript, Durable Object with SQLite storage, rate limiting binding |
+| Worker | TypeScript, Durable Object with SQLite storage, rate limiting binding, Email Service binding |
 | Backend | Go 1.26, official MCP Go SDK, distroless image |
 | Tooling | Cloudflare `cf` CLI, Vite, Vitest |
 
@@ -82,6 +82,7 @@ Errors have the form `{"error": "message"}`. The page shows its own message for 
 | `GET /api/projects/{id}` | One project, or 404 |
 | `POST /api/agent` | An answer about the portfolio, as an event stream |
 | `POST /api/match` | A vacancy report, as an event stream |
+| `POST /api/contact` | Validates and forwards a contact form message via Cloudflare Email Service |
 | `/mcp` | MCP server, Streamable HTTP, without sessions or sign-in |
 
 ### `POST /api/agent`
@@ -107,12 +108,20 @@ Up to 12 messages, alternating, the last one from the user and at most 500 chara
 
 The vacancy has 40 to 6000 characters. Each `item` event has `requirement`, `verdict` (`strong`, `partial` or `gap`), `reason`, `skills` and `sources`. The stream ends with `done` or `error`.
 
+### `POST /api/contact`
+
+```json
+{ "name": "Jane", "email": "jane@example.com", "message": "Hello, ...", "website": "" }
+```
+
+Handled directly in the Worker without starting the Go container. Requires a same-origin `Origin` header (when present), enforces `ASK_LIMIT` (5 requests per minute per visitor), validates field lengths (`name`: 1–120, `email`: valid and ≤200, `message`: 10–4000), silently accepts honeypot (`website`) submissions, and forwards via the `CONTACT_EMAIL` Cloudflare Email Service binding with `replyTo` set to the visitor's email. Returns `{"ok": true}` on success and masks delivery errors behind `502`.
+
 ### Status codes
 
 | Status | When |
 |--------|------|
 | 400 | Invalid JSON, or a text that is too short or too long |
-| 403 | An MCP request from another website |
+| 403 | An MCP or contact request from another website |
 | 405 | Wrong method |
 | 422 | The text is not a vacancy |
 | 429 | Visitor limit (with `Retry-After`) or daily limit reached |
@@ -135,7 +144,8 @@ The vacancy has 40 to 6000 characters. Each `item` event has `requirement`, `ver
 | **MCP** | Read-only, 60 requests a minute per visitor, and requests from other websites are refused |
 | **Container** | Non‑root user, no shell, no internet access |
 | **Browser** | Content Security Policy and other headers in `frontend/public/_headers` |
-| **Personal data** | The application does not store questions, vacancies or IP addresses. The page tells visitors that Workers AI processes them |
+| **Contact form** | Public email is `bazyk932@gmail.com`; forwarding destination is configured server-side in the `CONTACT_EMAIL` binding and never exposed in client code. Protected by same-origin check, rate limiting, field validation, and a honeypot field |
+| **Personal data** | The application does not store questions, vacancies, contact messages or IP addresses. The page tells visitors that Workers AI processes questions and vacancies |
 
 The Content Security Policy allows inline scripts, because the Next.js static export needs them.
 
@@ -169,7 +179,6 @@ The agent sits in the first screen, because it shows the work instead of describ
 
 | Idea | Priority |
 |------|----------|
-| Custom domain | High |
 | CI with preview deployments | Medium |
 | Privacy‑friendly visit statistics | Low |
 

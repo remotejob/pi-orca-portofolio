@@ -21,6 +21,7 @@ export default defineConfig({
       AI: bindings.ai({ dev: { remote: true } }),
       ASK_LIMIT: bindings.rateLimit({ namespace: "7301", simple: { limit: 5, period: 60 } }),
       MCP_LIMIT: bindings.rateLimit({ namespace: "7302", simple: { limit: 60, period: 60 } }),
+      CONTACT_EMAIL: bindings.sendEmail({ destinationAddress: "aleksander.mazurov@gmail.com" }),
     },
     exports: {
       ApiContainer: exports.durableObject({ storage: "sqlite", container: api }),

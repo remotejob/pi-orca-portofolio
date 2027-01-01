@@ -4,9 +4,9 @@ One static page in two languages, Russian at `/` and English at `/en/`, built wi
 
 | Path | Contents |
 |------|----------|
-| `app/(ru)/`, `app/en/` | Layout and page for each language |
+| `app/(ru)/`, `app/en/` | Layout, home page, and contact page (`/contact`, `/en/contact`) for each language |
 | `app/` | 404 page in both languages and design tokens (`globals.css`) |
-| `components/` | `HomePage`, `Document` (outer HTML and metadata), `AgentPanel`, `MatchPanel` (vacancy check) and `Stop` (page section) |
+| `components/` | `HomePage`, `ContactPage`, `Document` (outer HTML and metadata), `AgentPanel`, `MatchPanel` (vacancy check) and `Stop` (page section) |
 | `components/ui/` | Button and textarea |
 | `lib/i18n.ts` | Interface text in both languages; a missing translation is a type error |
 | `lib/events.ts` | Reads the event streams of the API and chooses error messages |
@@ -16,6 +16,7 @@ One static page in two languages, Russian at `/` and English at `/en/`, built wi
 | `lib/site.ts` | Public address of the site |
 | `lib/font.ts` | The Golos Text typeface, self-hosted |
 | `lib/unbroken.tsx` | Keeps short tokens such as "2–3" on one line |
+| `public/bazukin_cv_ru.pdf` | Hosted 1-page Russian CV PDF |
 | `public/_headers` | Security and cache headers applied by Cloudflare |
 
 ## Commands

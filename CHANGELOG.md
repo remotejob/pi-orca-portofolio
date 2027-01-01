@@ -6,7 +6,7 @@ No version has been tagged yet.
 
 ## [Unreleased]
 
-First public deployment: 2026-12-31, <https://portafolio-pi.alexitalialainen.workers.dev>.
+First public deployment: 2026-12-31, <https://portafolio-pi.alexitalialainen.workers.dev> (now served on custom domain <https://bazukin.dev>).
 
 ### Added
 
@@ -24,9 +24,13 @@ First public deployment: 2026-12-31, <https://portafolio-pi.alexitalialainen.wor
 - Product and design documents, README files, `.gitignore`, this changelog and a work journal.
 - Russian version of the site at `/`, which is the default. English is at `/en/`, with a language switch in the menu.
 - Test that keeps the Russian and English content matched.
+- Bilingual contact pages (`/contact`, `/en/contact`) displaying `bazyk932@gmail.com` and forwarding submissions via `POST /api/contact` and Cloudflare Email Service (`CONTACT_EMAIL` binding) with rate limiting, same-origin check, and a honeypot field.
+- Recreated 1-page Russian CV PDF at `frontend/public/bazukin_cv_ru.pdf` served from `/bazukin_cv_ru.pdf`.
 
 ### Changed
 
+- Custom domain configured at `https://bazukin.dev` across site metadata, portfolio content, evals, and documentation.
+- Site identity and documentation updated to Aleksey Bazukin / Алексей Базукин (including MCP alias `bazukin` and agent Russian declension rules).
 - Search engines may now index both language pages.
 - The English page moved from `/` to `/en/`.
 - The typeface is Golos Text, because Familjen Grotesk has no Cyrillic.

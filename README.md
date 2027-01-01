@@ -1,8 +1,8 @@
 # pi-orca-portofolio
 
-Source for **Portafolio‑PI**, the portfolio site of Aleksander Mazurov, AI and DevOps engineer. The site is in Russian at `/` and in English at `/en/`. It is a static Next.js site and a Go API in a container, served together by one Cloudflare Worker.
+Source for **Portafolio‑PI**, the portfolio site of Aleksey Bazukin, AI and DevOps engineer. The site is in Russian at `/` and in English at `/en/`. It is a static Next.js site and a Go API in a container, served together by one Cloudflare Worker.
 
-**Live:** <https://portafolio-pi.alexitalialainen.workers.dev>
+**Live:** <https://bazukin.dev>
 
 ```text
 browser ── pages ─────> Workers static assets (Next.js export)
@@ -18,6 +18,7 @@ What the site does:
 - **Agent:** visitors ask about the work. The agent chooses what to look up, shows each lookup, and cites it in the answer.
 - **Vacancy check:** paste a job description and see each requirement with evidence, or as a gap.
 - **MCP server:** other AI assistants can use the same lookups at `/mcp`.
+- **Contact & CV:** bilingual contact form (`/contact`, `/en/contact`) forwarding via Cloudflare Email Service (`POST /api/contact`), and a hosted Russian CV at `/bazukin_cv_ru.pdf`.
 - **Evals:** 24 questions with fixed rules test the agent. The page shows the latest saved result.
 
 ## Repository layout

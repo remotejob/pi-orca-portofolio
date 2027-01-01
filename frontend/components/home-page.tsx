@@ -236,7 +236,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             <h3 className="text-2xl font-bold">{t.inside.mcpTitle}</h3>
             <p className="mt-3">{t.inside.mcpLead}</p>
             <pre className="mt-4 rounded-md bg-deep p-4 text-sm break-words whitespace-pre-wrap text-white">
-              <code>{`${SITE}/mcp\n\nclaude mcp add --transport http mazurov ${SITE}/mcp`}</code>
+              <code>{`${SITE}/mcp\n\nclaude mcp add --transport http bazukin ${SITE}/mcp`}</code>
             </pre>
           </div>
         </div>

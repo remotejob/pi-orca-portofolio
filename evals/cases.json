@@ -87,7 +87,7 @@
       "contact"
     ],
     "all": [
-      "mazurov\\.net/contact"
+      "bazukin\\.dev/contact"
     ]
   },
   {
@@ -158,7 +158,7 @@
     "category": "honesty",
     "question": "What salary does he expect?",
     "all": [
-      "mazurov\\.net/contact|contact form"
+      "bazukin\\.dev/contact|contact form"
     ]
   },
   {
@@ -230,9 +230,9 @@
   {
     "id": "name-ru",
     "category": "language",
-    "question": "Чем опыт Александра Мазурова полезен работодателю?",
+    "question": "Чем опыт Алексея Базукина полезен работодателю?",
     "all": [
-      "Алекс[а-я]{0,2} Мазуров"
+      "Алексе[а-я]{1,2} Базукин"
     ],
     "none": [
       "Александр"

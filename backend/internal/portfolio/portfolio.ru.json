@@ -1,6 +1,6 @@
 {
   "profile": {
-    "name": "Алекс Мазуров",
+    "name": "Алексей Базукин",
     "role": "AI- и DevOps-инженер",
     "lead": "Создаю AI-агентов и инфраструктуру, на которой они работают.",
     "summary": "Десять лет занимаюсь backend-разработкой и инфраструктурой: пишу сервисы на Go, работаю с Linux, Docker, Kubernetes и крупными облачными платформами. Последние четыре года работаю в сфере AI: интеграция LLM, AI-агенты, fine-tuning и MLOps.",
@@ -9,13 +9,13 @@
     "links": [
       {
         "label": "Написать мне",
-        "text": "mazurov.net/contact",
-        "url": "https://mazurov.net/contact"
+        "text": "bazukin.dev/contact",
+        "url": "https://bazukin.dev/contact"
       },
       {
         "label": "Резюме",
         "text": "PDF",
-        "url": "https://mazurov.net/mazurov_cv_ru.pdf"
+        "url": "https://bazukin.dev/bazukin_cv_ru.pdf"
       },
       {
         "label": "GitLab",

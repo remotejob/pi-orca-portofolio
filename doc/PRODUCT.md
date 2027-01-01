@@ -2,7 +2,7 @@
 
 **Tagline:** A project‑oriented portfolio showcasing AI engineering, DevOps, and backend expertise for potential employers.
 
-> **Status (2027‑01‑01):** the first version is live at <https://portafolio-pi.alexitalialainen.workers.dev>. Search engines may index it. See [DESIGN.md](DESIGN.md) for how it is built.
+> **Status (2027‑01‑01):** the first version is live at <https://bazukin.dev>. Search engines may index it. See [DESIGN.md](DESIGN.md) for how it is built.
 
 ---
 
@@ -45,6 +45,7 @@
 | Vacancy check | Each requirement of a job description with evidence, or as a gap | Shows the fit for one specific job, honestly | Live |
 | MCP server | The portfolio as tools for other AI assistants | Shows AI integration skills in use | Live |
 | Public test results | 24 questions with fixed rules, results on the page | Shows how the agent is checked | Live |
+| Contact form & CV | Bilingual `/contact` and `/en/contact` form forwarded via Cloudflare Email Service, plus hosted Russian CV PDF | Recruiters can reach out directly or download the CV | Live |
 | Cloudflare deployment | Static site and API container behind one Cloudflare Worker | Validates cloud‑native and DevOps expertise | Live, deployed manually |
 | Project showcase sections | AI engineering demos, DevOps pipelines, code samples | Provides concrete evidence of capability | Live: five projects with results and limitations |
 
@@ -55,13 +56,13 @@
 - **Frontend:** Next.js (app router) + TypeScript + shadcn/ui – responsive, SEO‑friendly
 - **Backend:** Go (`net/http`) – JSON API, agent and MCP server
 - **Deployment:** one Cloudflare Worker with a container – manual, see [deploy/README.md](../deploy/README.md)
-- **Integrations:** GitHub for source control, Cloudflare Workers AI for the agent and the vacancy check
+- **Integrations:** GitHub for source control, Cloudflare Workers AI for the agent and the vacancy check, Cloudflare Email Service for contact form forwarding
 
 ---
 
 ## 6. Business Model & Go‑to‑Market
 - **Revenue Model:** None – personal portfolio aimed at securing employment.
-- **Distribution Channels:** Public URL (<https://portafolio-pi.alexitalialainen.workers.dev>), shared on LinkedIn, GitHub, résumé, and recruiter outreach.
+- **Distribution Channels:** Public URL (<https://bazukin.dev>), shared on LinkedIn, GitHub, résumé, and recruiter outreach.
 - **Pricing:** Free – open to anyone.
 
 ---

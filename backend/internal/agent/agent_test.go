@@ -83,7 +83,7 @@ func TestWriterSeesOnlyWhatWasLookedUp(t *testing.T) {
 	if writer.Tools != nil || !strings.Contains(prompt, "[[gpu-homelab-use]]") || strings.Contains(prompt, "Kubernetes") {
 		t.Error("the writer must have no tools and only the facts that were looked up")
 	}
-	if !strings.Contains(prompt, "Алекс Мазуров") || !strings.Contains(prompt, "видеокарте") {
+	if !strings.Contains(prompt, "Алексей Базукин") || !strings.Contains(prompt, "видеокарте") {
 		t.Error("a Russian question must get the Russian texts")
 	}
 }

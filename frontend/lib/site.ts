@@ -1,1 +1,1 @@
-export const SITE = "https://portafolio-pi.alexitalialainen.workers.dev";
+export const SITE = "https://bazukin.dev";

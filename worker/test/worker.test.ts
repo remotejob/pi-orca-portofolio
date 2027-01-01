@@ -8,6 +8,7 @@ function backends(overrides: Partial<Backends> = {}) {
     assets: vi.fn(async () => new Response("asset")),
     allowModel: vi.fn(overrides.allowModel ?? (async () => true)),
     allowMcp: vi.fn(overrides.allowMcp ?? (async () => true)),
+    sendContact: vi.fn(overrides.sendContact ?? (async () => {})),
   };
 }
 const ask = () => new Request("http://site.test/api/agent", { method: "POST", body: "{}" });
@@ -66,5 +67,50 @@ describe("spend", () => {
   });
   it("starts again the next day", () => {
     expect(spend({ day: "2026-12-30", count: 2 }, now, 2)).toEqual({ day: "2026-12-31", count: 1 });
+  });
+});
+
+describe("contact", () => {
+  const post = (body: unknown, origin?: string) =>
+    new Request("http://site.test/api/contact", {
+      method: "POST",
+      headers: { "content-type": "application/json", ...(origin && { origin }) },
+      body: JSON.stringify(body),
+    });
+
+  it("validates fields and forwards valid messages", async () => {
+    const deps = backends();
+    expect((await route(post({ name: "", email: "a@b.co", message: "Hello there world" }), deps)).status).toBe(400);
+    expect((await route(post({ name: "Bob", email: "bad", message: "Hello there world" }), deps)).status).toBe(400);
+    expect((await route(post({ name: "Bob", email: "a@b.co", message: "short" }), deps)).status).toBe(400);
+    expect((await route(post({ name: "Bob", email: "a@b.co", message: "Hello there world" }, "http://evil.test"), deps)).status).toBe(403);
+    expect(deps.sendContact).not.toHaveBeenCalled();
+
+    const ok = await route(post({ name: "Bob", email: "bob@example.com", message: "Interested in working together." }), deps);
+    expect(ok.status).toBe(200);
+    expect(deps.sendContact).toHaveBeenCalledTimes(1);
+    expect(deps.sendContact).toHaveBeenCalledWith(expect.objectContaining({
+      name: "Bob",
+      email: "bob@example.com",
+      message: "Interested in working together.",
+    }));
+  });
+
+  it("silently drops honeypot submissions", async () => {
+    const deps = backends();
+    const res = await route(post({ name: "Bot", email: "bot@spam.test", message: "Buy cheap stuff now!", website: "http://spam.test" }), deps);
+    expect(res.status).toBe(200);
+    expect(deps.sendContact).not.toHaveBeenCalled();
+  });
+
+  it("rate limits and hides send errors", async () => {
+    expect((await route(post({ name: "Bob", email: "a@b.co", message: "Hello there world" }), backends({ allowModel: async () => false }))).status).toBe(429);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const failed = await route(
+      post({ name: "Bob", email: "a@b.co", message: "Hello there world" }),
+      backends({ sendContact: async () => Promise.reject(new Error("smtp secret")) }),
+    );
+    expect(failed.status).toBe(502);
+    expect(await failed.text()).not.toContain("smtp secret");
   });
 });
