@@ -29,7 +29,7 @@ What the site does:
 | `worker/` | Worker: routing, rate limit, container lifecycle, model gateway |
 | `evals/` | Test questions for the agent, the script that runs them, and the latest result |
 | `deploy/` | Deployment script |
-| `doc/` | Product and design documents |
+| `doc/` | Product and design documents, architecture diagram |
 | `cloudflare.config.ts` | Worker, container and binding configuration |
 
 ## Run locally

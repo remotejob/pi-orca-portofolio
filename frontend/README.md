@@ -13,6 +13,9 @@ One static page in two languages, Russian at `/` and English at `/en/`, built wi
 | `lib/evals.ts` | Reads `evals/results.json` at build time |
 | `app/llms.txt/` | Summary of the site for AI assistants |
 | `lib/portfolio.ts` | Reads both content files in `backend/internal/portfolio/` at build time |
+| `lib/site.ts` | Public address of the site |
+| `lib/font.ts` | The Golos Text typeface, self-hosted |
+| `lib/unbroken.tsx` | Keeps short tokens such as "2–3" on one line |
 | `public/_headers` | Security and cache headers applied by Cloudflare |
 
 ## Commands

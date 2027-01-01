@@ -4,6 +4,21 @@ A running log of what was done, why, and what comes next. Newest entries go firs
 
 ---
 
+## 2027-01-01
+
+### Done
+
+- Compared all documentation with the code and updated it: container lifecycle in the design document, missing files in the frontend README, and links to the architecture diagram.
+
+### Next
+
+- [ ] Let the agent recommend a project when asked, then run the evals again.
+- [ ] Choose a domain.
+- [ ] Add CI and browser tests.
+- [ ] Set new roadmap dates.
+
+---
+
 ## 2026-12-31
 
 ### Done
@@ -96,13 +111,22 @@ A running log of what was done, why, and what comes next. Newest entries go firs
 - The model ignores tools in a streamed request, so the planning call is not streamed.
 - Asked in Russian which project suits MLOps, the agent avoided a recommendation. The prompt was not changed, because the daily limit left no room for another complete eval run.
 
+### Later the same day: architecture diagram
+
+**Done**
+
+- Drew the architecture from the code and configuration, and added it to the README (`5ef62c6`).
+
+**Decisions**
+
+- The HTML file is the source, and the light and dark images are rendered from it.
+- The project endpoints, the health check and small libraries are not drawn, to keep the diagram readable.
+
 ### Next
 
-- [ ] Let the agent recommend a project when asked, then run the evals again.
 - [x] Allow search indexing, at the owner's request.
-- [ ] Choose a domain.
-- [ ] Add CI and browser tests.
-- [ ] Set new roadmap dates.
+
+Open items moved to 2027-01-01.
 
 ---
 

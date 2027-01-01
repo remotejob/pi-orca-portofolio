@@ -30,7 +30,9 @@ Run this way, the agent and the vacancy check do not work, because there is no m
 | `PORT` | `8080` | Port to listen on |
 | `AI_GATEWAY_URL` | none | Model gateway; the Worker sets it when it starts the container |
 
-The API is specified in the [design document](../doc/DESIGN.md#4-api).
+The API is specified in the [design document](../doc/DESIGN.md#4-api). The [architecture diagram](../doc/architecture.png) shows how the packages connect.
+
+`GET /healthz` is for the Worker, which waits for it after starting the container. It is not public.
 
 ## Test
 

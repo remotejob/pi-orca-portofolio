@@ -2,7 +2,7 @@
 
 **Tagline:** A project‑oriented portfolio showcasing AI engineering, DevOps, and backend expertise for potential employers.
 
-> **Status (2026‑12‑31):** the first version is live at <https://portafolio-pi.alexitalialainen.workers.dev>. Search engines may index it. See [DESIGN.md](DESIGN.md) for how it is built.
+> **Status (2027‑01‑01):** the first version is live at <https://portafolio-pi.alexitalialainen.workers.dev>. Search engines may index it. See [DESIGN.md](DESIGN.md) for how it is built.
 
 ---
 
@@ -51,7 +51,7 @@
 ---
 
 ## 5. Technical Overview
-- **Platform:** Web (static site + containerised API)
+- **Platform:** Web (static site + containerised API), see the [architecture diagram](architecture.png)
 - **Frontend:** Next.js (app router) + TypeScript + shadcn/ui – responsive, SEO‑friendly
 - **Backend:** Go (`net/http`) – JSON API, agent and MCP server
 - **Deployment:** one Cloudflare Worker with a container – manual, see [deploy/README.md](../deploy/README.md)
