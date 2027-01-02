@@ -67,6 +67,7 @@ const en = {
     placeholder: "Paste the requirements here, 40 to 6000 characters",
     submit: "Check",
     stop: "Stop",
+    reset: "Clear",
     example: "Use an example",
     exampleText:
       "Senior AI Platform Engineer. Requirements: 5+ years of Go in production; Kubernetes and Helm; LLM agents with tool calling; Python and PyTorch; Terraform on AWS, 3+ years; React for internal tools; fluent English.",
@@ -179,6 +180,7 @@ const ru: Dictionary = {
     placeholder: "Вставьте требования, от 40 до 6000 символов",
     submit: "Проверить",
     stop: "Остановить",
+    reset: "Очистить",
     example: "Подставить пример",
     exampleText:
       "Senior AI Platform Engineer. Требования: Go в продакшене от 5 лет; Kubernetes и Helm; LLM-агенты с вызовом инструментов; Python и PyTorch; Terraform в AWS от 3 лет; React для внутренних инструментов; свободный английский.",

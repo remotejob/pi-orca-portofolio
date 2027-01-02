@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Square } from "lucide-react";
+import { ArrowRight, RotateCcw, Square } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -63,6 +63,16 @@ export function MatchPanel({
   }
 
   const count = (verdict: Verdict) => items.filter((item) => item.verdict === verdict).length;
+  const canReset = Boolean(vacancy || items.length > 0 || error || status !== "idle");
+
+  function onReset() {
+    request.current?.abort();
+    setVacancy("");
+    setItems([]);
+    setError(undefined);
+    setStatus("idle");
+    field.current?.focus();
+  }
 
   return (
     <div>
@@ -103,6 +113,17 @@ export function MatchPanel({
               }}
             >
               {text.example}
+            </Button>
+          )}
+          {canReset && (
+            <Button
+              type="button"
+              variant="outline"
+              className="border-control text-foreground hover:bg-border"
+              onClick={onReset}
+            >
+              <RotateCcw aria-hidden />
+              {text.reset}
             </Button>
           )}
         </div>
