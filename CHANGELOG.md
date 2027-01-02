@@ -26,9 +26,12 @@ First public deployment: 2026-12-31, <https://portafolio-pi.alexitalialainen.wor
 - Test that keeps the Russian and English content matched.
 - Bilingual contact pages (`/contact`, `/en/contact`) displaying `bazyk932@gmail.com` and forwarding submissions via `POST /api/contact` and Cloudflare Email Service (`CONTACT_EMAIL` binding) with rate limiting, same-origin check, and a honeypot field.
 - Recreated 1-page Russian CV PDF at `frontend/public/bazukin_cv_ru.pdf` served from `/bazukin_cv_ru.pdf`.
+- Clear / Очистить reset button on the vacancy check form (`MatchPanel`) to abort active runs, clear text/results/errors, and refocus the textarea for a new test.
+- Added `2024–2026` DevOps (Monitoring) at MCN Telecom (Moscow) and `2020–2023` DevOps at OOO Delta / ООО «Дельта» (Izhevsk) to the experience list and CV PDF.
 
 ### Changed
 
+- Updated `X-Phone-Com Oy` work history dates from `1998–2009` to `2007–2009` across portfolio data and the hosted CV PDF.
 - Custom domain configured at `https://bazukin.dev` across site metadata, portfolio content, evals, and documentation.
 - Site identity and documentation updated to Aleksey Bazukin / Алексей Базукин (including MCP alias `bazukin` and agent Russian declension rules).
 - Search engines may now index both language pages.

@@ -4,6 +4,23 @@ A running log of what was done, why, and what comes next. Newest entries go firs
 
 ---
 
+## 2027-01-02
+
+### Done
+
+- Added `2024–2026` DevOps (Monitoring) at MCN Telecom (Moscow) and `2020–2023` DevOps at OOO Delta / ООО «Дельта» (Izhevsk) to `portfolio.json`, `portfolio.ru.json`, and `frontend/public/bazukin_cv_ru.pdf` (`5f129bd`).
+- Added a Clear / Очистить reset button to `MatchPanel` so visitors can abort a running vacancy check, clear text/results/errors, and refocus the input (`5f129bd`).
+- Updated `X-Phone-Com Oy` dates from `1998–2009` to `2007–2009` across `portfolio.json`, `portfolio.ru.json`, and regenerated `frontend/public/bazukin_cv_ru.pdf` (still 1 page A4).
+- Deployed and verified live on <https://bazukin.dev> (Worker version `d97eb74a-005a-4799-a73a-b4e351b23e52`), including `pdftotext` verification of the live CV PDF.
+
+### Next
+
+- [ ] Let the agent recommend a project when asked, then run the evals again.
+- [ ] Add CI and browser tests.
+- [ ] Set new roadmap dates.
+
+---
+
 ## 2027-01-01
 
 ### Done
